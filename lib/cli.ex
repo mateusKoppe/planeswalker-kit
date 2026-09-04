@@ -1,7 +1,12 @@
 defmodule Cli do
-  def main(_args) do
-    IO.inspect(_args)
-    collection = Collection.get_collection("rav")
-    IO.inspect(Pack.open_pack(collection))
+  def main(args) do
+    case args do
+      ["open-booster", expansion, folder] -> open_booster(expansion, folder)
+    end
+  end
+
+  def open_booster(expansion, folder) do
+    pack = Pack.open_pack(expansion)
+    Collection.save_cards(pack, folder)
   end
 end

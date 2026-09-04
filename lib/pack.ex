@@ -1,9 +1,10 @@
 defmodule Pack do
-  def open_pack(collection) do
-    filter_collection =
-      Enum.filter(collection, &(not String.contains?(&1["type_line"], "Basic Land")))
+  def open_pack(expansion_key) do
+    expansion = Expansion.get_expansion(expansion_key)
+    filter_expansion =
+      Enum.filter(expansion, &(not String.contains?(&1["type_line"], "Basic Land")))
 
-    rarity_cards = Enum.group_by(filter_collection, & &1["rarity"])
+    rarity_cards = Enum.group_by(filter_expansion, & &1["rarity"])
 
     target_colors = ["W", "U", "B", "R", "G"]
     commons_color = Enum.group_by(rarity_cards["common"], & &1["colors"])

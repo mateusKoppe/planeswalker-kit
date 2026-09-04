@@ -1,29 +1,34 @@
 defmodule Collection do
-  def get_collection(set) do
-    get_collection(set, 1)
+  def generate_card_local_id() do
+    pool = Enum.concat([?A..?Z, ?0..?9])
+
+    1..4
+    |> Enum.map(fn _ -> Enum.random(pool) end)
+    |> List.to_string()
   end
 
-  def get_collection(set, page) do
-    query = URI.encode_query(%{"q" => "set:#{set} -type:'Basic Land' order:set", "page" => page})
+  def get_card_file_name(%{"set" => set, "collector_number" => collector_number, "name" => name}) do
+    id = generate_card_local_id()
+    "#{String.upcase(set)}-#{String.pad_leading(collector_number, 3, "0")} - #{name} (#{id}).png"
+  end
 
-    response =
-      Req.get!(
-        "https://api.scryfall.com/cards/search?" <> query,
-        headers: [
-          {"accept", "*/*"},
-          {"User-Agent", "MTGExampleApp/1.0"}
-        ]
-      )
+  ## TODO: Handle errors
+  def download_images(image_bucket) do
+    Enum.each(image_bucket, fn {image_uri, files} ->
+      image_blob = Scryfall.get_image(image_uri)
 
-    cards = Enum.map(response.body["data"], &Card.formatCards/1)
+      Enum.each(files, fn file ->
+        File.write!(file, image_blob)
+        IO.puts("#{file} saved")
+      end)
+    end)
+  end
 
-    next_page =
-      if response.body["has_more"] do
-        get_collection(set, page + 1)
-      else
-        []
-      end
+  def save_cards(cards, folder) do
+    to_download =
+      Enum.map(cards, &{&1["image_uri"], "#{folder}/#{Collection.get_card_file_name(&1)}"})
+      |> Enum.group_by(fn {key, _} -> key end, fn {_, value} -> value end)
 
-    cards ++ next_page
+    download_images(to_download)
   end
 end

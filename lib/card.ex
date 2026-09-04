@@ -1,5 +1,5 @@
 defmodule Card do
-  def formatCards(raw_card) do
+  def format_cards(raw_card) do
     %{
       "name" => raw_card["name"],
       "set" => raw_card["set"],
