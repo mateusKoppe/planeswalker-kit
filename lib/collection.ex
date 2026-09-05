@@ -31,4 +31,40 @@ defmodule Collection do
 
     download_images(to_download)
   end
+
+  ## TODO: Handle invalid format
+  def card_file_to_name(card_file) do
+    regex = ~r/^(?<set>[A-Z]{3})-(?<collector_number>\d{3}) - (?<name>.+) \([A-Z0-9]{4}\)!?\.png/i
+    card_info = Regex.named_captures(regex, card_file)
+    "#{card_info["name"]} (#{card_info["set"]}) #{card_info["collector_number"]}"
+  end
+
+  def get_card_list(folder) do
+    png_files =
+      Path.wildcard("#{folder}/**/*.png")
+
+    cards_path_list =
+      Enum.map(png_files, fn file ->
+        file_path_list =
+          String.split(file, "/")
+          |> tl()
+
+        {file_name, path_list} = List.pop_at(file_path_list, -1)
+
+        [Enum.join(path_list, "/"), card_file_to_name(file_name)]
+      end)
+
+    card_bucket = Enum.group_by(cards_path_list, &hd(&1), &tl(&1))
+
+    Enum.reduce(card_bucket, "", fn {key, value}, acc ->
+      header =
+        case {key, acc} do
+          {"", ""} -> "Deck\n"
+          {_, ""} -> "#{key}\n"
+          _ -> "#{acc}\n\n#{key}\n"
+        end
+
+      "#{header}#{Enum.join(value, "\n")}"
+    end)
+  end
 end
