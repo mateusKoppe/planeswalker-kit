@@ -67,4 +67,42 @@ defmodule Collection do
       "#{header}#{Enum.join(value, "\n")}"
     end)
   end
+
+  def save_card_list(file) do
+    text_list = File.read!(file)
+    regex = ~r/(?<name>.+) \((?<set>[A-Z0-0]{3})\) (?<collector_number>\d{3})/i
+
+    to_fetch_bucket =
+      String.split(text_list, "\n")
+      |> Enum.reduce({"", []}, fn line, {header, list} ->
+        case {header, line} do
+          {"", _} ->
+            {line, list}
+
+          {_, ""} ->
+            {"", list}
+
+          _ ->
+            {header, list ++ [Regex.named_captures(regex, line) |> Map.put("folder", header)]}
+        end
+      end)
+      |> elem(1)
+      |> Enum.group_by(& &1["set"])
+      |> Map.new(fn {set, cards} -> {set, Enum.group_by(cards, & &1["collector_number"])} end)
+
+    images_to_download =
+      Enum.flat_map(to_fetch_bucket, fn {set, set_cards} ->
+        card_image_bucket =
+          Scryfall.get_cards(%{"set" => set, "unique" => "prints"})
+          |> Map.new(
+            &{String.pad_leading(&1["collector_number"], 3, "0"), &1["image_uris"]["png"]}
+          )
+
+        Map.new(set_cards, fn {cn, cards} ->
+          {card_image_bucket[cn], Enum.map(cards, &"#{&1["folder"]}/#{get_card_file_name(&1)}")}
+        end)
+      end)
+
+    download_images(images_to_download)
+  end
 end

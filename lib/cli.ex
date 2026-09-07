@@ -3,6 +3,7 @@ defmodule Cli do
     case args do
       ["open-booster", expansion, folder] -> open_booster(expansion, folder)
       ["card-list", folder] -> get_card_list(folder)
+      ["save-card-list", card_list] -> Collection.save_card_list(card_list)
     end
   end
 
