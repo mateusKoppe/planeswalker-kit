@@ -12,12 +12,20 @@ defmodule Collection do
     "#{String.upcase(set)}-#{String.pad_leading(collector_number, 3, "0")} - #{name} (#{id}).png"
   end
 
+  def sanitize_filename(filename) do
+    filename
+    |> String.replace("//", "_,,_")
+    |> String.replace(":", "_.._")
+  end
+
   ## TODO: Handle errors
   def download_images(image_bucket) do
     Enum.each(image_bucket, fn {image_uri, files} ->
       image_blob = Scryfall.get_image(image_uri)
 
-      Enum.each(files, fn file ->
+      files
+      |> Enum.map(&Collection.sanitize_filename/1)
+      |> Enum.each(fn file ->
         File.write!(file, image_blob)
         IO.puts("#{file} saved")
       end)
@@ -26,6 +34,7 @@ defmodule Collection do
 
   def save_cards(cards, folder) do
     File.mkdir_p(folder)
+
     to_download =
       Enum.map(cards, &{&1["image_uri"], "#{folder}/#{Collection.get_card_file_name(&1)}"})
       |> Enum.group_by(fn {key, _} -> key end, fn {_, value} -> value end)
@@ -45,8 +54,8 @@ defmodule Collection do
 
     png_files =
       Path.wildcard("#{folder}/**/*.png")
-      |> Enum.reject(fn (card) ->
-        printed = String.contains?(card, ")!.png") 
+      |> Enum.reject(fn card ->
+        printed = String.contains?(card, ")!.png")
         skip_printed && printed
       end)
 
