@@ -25,6 +25,7 @@ defmodule Collection do
   end
 
   def save_cards(cards, folder) do
+    File.mkdir_p(folder)
     to_download =
       Enum.map(cards, &{&1["image_uri"], "#{folder}/#{Collection.get_card_file_name(&1)}"})
       |> Enum.group_by(fn {key, _} -> key end, fn {_, value} -> value end)
@@ -39,9 +40,15 @@ defmodule Collection do
     "#{card_info["name"]} (#{card_info["set"]}) #{card_info["collector_number"]}"
   end
 
-  def get_card_list(folder) do
+  def get_card_list(folder, options \\ []) do
+    skip_printed = Keyword.get(options, :only_printed, false)
+
     png_files =
       Path.wildcard("#{folder}/**/*.png")
+      |> Enum.reject(fn (card) ->
+        printed = String.contains?(card, ")!.png") 
+        skip_printed && printed
+      end)
 
     cards_path_list =
       Enum.map(png_files, fn file ->
