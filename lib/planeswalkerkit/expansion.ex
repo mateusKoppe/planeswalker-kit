@@ -8,7 +8,7 @@ defmodule Expansion do
   def expansion_config("rav"), do: pack_config_classic_draft()
   def expansion_config("gpt"), do: pack_config_classic_draft()
   def expansion_config("dis"), do: pack_config_classic_draft()
-  def expansion_config(_other), do: raise "Invalid SET"
+  def expansion_config(_other), do: raise("Invalid SET")
 
   def color_balance(pack) do
     target_colors = ["W", "U", "B", "R", "G"]
@@ -23,9 +23,9 @@ defmodule Expansion do
   def pack_config_classic_draft do
     %{
       get: [
-        [filter: [config_filter_rarity("rare")], amount: 1],
+        [filter: [config_filter_rarity("common"), config_remove_basic_land()], amount: 11],
         [filter: [config_filter_rarity("uncommon")], amount: 3],
-        [filter: [config_filter_rarity("common"), config_remove_basic_land()], amount: 11]
+        [filter: [config_filter_rarity("rare")], amount: 1]
       ],
       validate: [
         &color_balance/1
@@ -37,11 +37,40 @@ defmodule Expansion do
   def config_filter_rarity(rarity), do: &(&1["rarity"] == rarity)
 
   def get_expansion(set) do
+    cache_folder = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
+    cache_set_file = "#{cache_folder}/#{set}/set_cards.json"
+
     cards =
-      Scryfall.get_cards(%{"set" => set, "-type" => "'Basic Land'", "order" => "set"})
-      |> Enum.map(&Card.format_cards/1)
+      File.read!(cache_set_file) |> JSON.decode!()
+
     config = expansion_config(set)
 
-    { config, cards }
+    {config, cards}
+  end
+
+  def download_expansion(set) do
+    cards =
+      Scryfall.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
+      |> Enum.map(&Card.format_cards/1)
+
+    cache_cards(set, cards)
+    download_expansion_images(set, cards)
+  end
+
+  def download_expansion_images(set, cards) do
+    cache_folder = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
+    cache_set_images = "#{cache_folder}/#{set}/images"
+    Collection.save_cards(cards, cache_set_images, with_id: false)
+  end
+
+  def cache_cards(set, cards) do
+    cache_folder = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
+    set_folder = "#{cache_folder}/#{set}"
+    File.mkdir_p(set_folder)
+
+    cache_set_file = "#{set_folder}/set_cards.json"
+
+    json = JSON.encode!(cards)
+    File.write!(cache_set_file, json)
   end
 end

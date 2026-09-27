@@ -1,5 +1,5 @@
 defmodule Pack do
-  def open_packs(key, amount) do
+  def open_packs(key, amount \\ 1) do
     {config, expansion_cards} = Expansion.get_expansion(key)
 
     Enum.map(1..amount, fn _ -> open_pack(config, expansion_cards) end)

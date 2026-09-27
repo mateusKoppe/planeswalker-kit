@@ -18,6 +18,8 @@ defmodule PlaneswalkerkitWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/booster", BoosterController, :index
+    get "/cards/image/:card", CardController, :card_image
   end
 
   # Other scopes may use custom stacks.

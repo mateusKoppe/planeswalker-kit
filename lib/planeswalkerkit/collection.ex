@@ -7,9 +7,13 @@ defmodule Collection do
     |> List.to_string()
   end
 
-  def get_card_file_name(%{"set" => set, "collector_number" => collector_number, "name" => name}) do
-    id = generate_card_local_id()
-    "#{String.upcase(set)}-#{String.pad_leading(collector_number, 3, "0")} - #{name} (#{id}).png"
+  def get_card_file_name(
+        %{"set" => set, "collector_number" => collector_number, "name" => name},
+        opts \\ []
+      ) do
+    with_id = Keyword.get(opts, :with_id, true)
+    id = if with_id, do: " (#{generate_card_local_id()})", else: ""
+    "#{String.upcase(set)}-#{String.pad_leading(collector_number, 3, "0")} - #{name}#{id}.png"
   end
 
   def sanitize_filename(filename) do
@@ -32,11 +36,16 @@ defmodule Collection do
     end)
   end
 
-  def save_cards(cards, folder) do
+  def save_cards(cards, folder, opts \\ []) do
     File.mkdir_p(folder)
 
+    with_id = Keyword.get(opts, :with_id, true)
+
     to_download =
-      Enum.map(cards, &{&1["image_uri"], "#{folder}/#{Collection.get_card_file_name(&1)}"})
+      Enum.map(
+        cards,
+        &{&1["image_uri"], "#{folder}/#{Collection.get_card_file_name(&1, with_id: with_id)}"}
+      )
       |> Enum.group_by(fn {key, _} -> key end, fn {_, value} -> value end)
 
     download_images(to_download)

@@ -10,6 +10,10 @@ import Config
 config :planeswalkerkit,
   generators: [timestamp_type: :utc_datetime]
 
+config :planeswalkerkit, Planeswalkerkit,
+  cards_folder: System.get_env("CARDS_FOLDER"),
+  cache_folder: System.get_env("CACHE_FOLDER")
+
 # Configure the endpoint
 config :planeswalkerkit, PlaneswalkerkitWeb.Endpoint,
   url: [host: "localhost"],

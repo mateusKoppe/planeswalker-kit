@@ -1,4 +1,8 @@
 defmodule Card do
+  def cached_file_name(%{"name" => name, "set" => set, "collector_number" => number}) do
+    "#{String.upcase(set)}-#{String.pad_leading(number, 3, "0")} - #{name}.png"
+  end
+
   def format_cards(raw_card) do
     %{
       "name" => raw_card["name"],
