@@ -130,4 +130,21 @@ defmodule Collection do
 
     download_images(images_to_download)
   end
+
+  def open_seeded_pack(player, token) do
+    {status, %{seed: seed, expansion: expansion}} = BoosterPackToken.verify(token)
+    pack = Pack.open_seeded_pack(expansion, seed)
+
+    cards_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cards_folder]
+    booster_dir = Path.join([cards_dir, player, "boosters", token])
+    File.mkdir_p(booster_dir)
+
+    Enum.each(pack, fn card ->
+      filename = get_card_file_name(card)
+      image = Card.get_image(card)
+      File.write!(Path.join([booster_dir, filename]), image)
+    end)
+
+    pack
+  end
 end

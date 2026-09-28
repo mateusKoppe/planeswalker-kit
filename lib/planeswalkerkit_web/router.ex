@@ -19,6 +19,7 @@ defmodule PlaneswalkerkitWeb.Router do
 
     get "/", PageController, :home
     get "/booster", BoosterController, :index
+    get "/booster/redeem", BoosterController, :redeem_booster
     get "/cards/image/:card", CardController, :card_image
   end
 

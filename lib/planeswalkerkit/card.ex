@@ -1,4 +1,11 @@
 defmodule Card do
+  def get_image(card) do
+    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
+    filename = cached_file_name(card)
+    image_path = Path.join([cache_dir, String.downcase(card["set"]), "images", filename])
+    File.read!(image_path)
+  end
+
   def cached_file_name(%{"name" => name, "set" => set, "collector_number" => number}) do
     "#{String.upcase(set)}-#{String.pad_leading(number, 3, "0")} - #{name}.png"
   end

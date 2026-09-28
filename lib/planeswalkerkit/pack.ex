@@ -5,6 +5,21 @@ defmodule Pack do
     Enum.map(1..amount, fn _ -> open_pack(config, expansion_cards) end)
   end
 
+  ## Not the best approach but will work nicely for now
+  def open_seeded_pack(set, seed) do
+    {config, cards} = Expansion.get_expansion(set)
+    old_seed = :rand.export_seed()
+    :rand.seed(:exs1024, seed)
+
+    pack = open_pack(config, cards)
+
+    if old_seed != :undefined do
+      :rand.seed(old_seed)
+    end
+
+    pack
+  end
+
   def open_pack(config, cards) do
     pack =
       Enum.reduce(config[:get], [], fn sheet, acc ->
