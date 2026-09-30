@@ -37,8 +37,8 @@ defmodule Expansion do
   def config_filter_rarity(rarity), do: &(&1["rarity"] == rarity)
 
   def get_expansion(set) do
-    cache_folder = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
-    cache_set_file = "#{cache_folder}/#{set}/set_cards.json"
+    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
+    cache_set_file = "#{cache_dir}/#{set}/set_cards.json"
 
     cards =
       File.read!(cache_set_file) |> JSON.decode!()
@@ -58,14 +58,14 @@ defmodule Expansion do
   end
 
   def download_expansion_images(set, cards) do
-    cache_folder = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
-    cache_set_images = "#{cache_folder}/#{set}/images"
+    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
+    cache_set_images = Path.join([cache_dir, set, "images"])
     Collection.save_cards(cards, cache_set_images, with_id: false)
   end
 
   def cache_cards(set, cards) do
-    cache_folder = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
-    set_folder = "#{cache_folder}/#{set}"
+    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
+    set_folder = Path.join([cache_dir, set])
     File.mkdir_p(set_folder)
 
     cache_set_file = "#{set_folder}/set_cards.json"

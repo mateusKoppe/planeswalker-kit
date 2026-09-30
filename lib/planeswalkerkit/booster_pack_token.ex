@@ -1,4 +1,5 @@
 defmodule BoosterPackToken do
+  ## TODO: Get this from env
   @secret_key "my_ultra_secure_32_byte_secret_key"
 
   defp id_to_expansion(1), do: "rav"

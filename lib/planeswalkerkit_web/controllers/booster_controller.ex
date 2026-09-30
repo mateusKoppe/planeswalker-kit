@@ -13,12 +13,16 @@ defmodule PlaneswalkerkitWeb.BoosterController do
   end
 
   def redeem_booster(conn, %{"code" => code, "player" => player}) do
-    pack = Collection.open_seeded_pack(player, code)
+    case Collection.open_seeded_pack(player, code) do
+      {:ok, pack} ->
+        formated_pack =
+          pack
+          |> Enum.map(&Card.cached_file_name(&1))
 
-    formated_pack =
-      pack
-      |> Enum.map(&Card.cached_file_name(&1))
+        render(conn, :index, pack: formated_pack)
 
-    render(conn, :index, pack: formated_pack)
+      {:error, msg} ->
+        text(conn, msg)
+    end
   end
 end

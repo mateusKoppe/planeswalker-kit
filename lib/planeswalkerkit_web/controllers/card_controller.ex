@@ -2,7 +2,7 @@ defmodule PlaneswalkerkitWeb.CardController do
   use PlaneswalkerkitWeb, :controller
 
   def card_image(conn, %{"card" => card}) do
-    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
+    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
     regex = ~r/^(?<set>[A-Z]{3})-(?<collector_number>\d{3}) - (?<name>.+)\.png/i
     card_info = Regex.named_captures(regex, card)
     image_path = Path.join([cache_dir, String.downcase(card_info["set"]), "images", card])

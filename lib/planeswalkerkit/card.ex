@@ -1,9 +1,25 @@
 defmodule Card do
   def get_image(card) do
-    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_folder]
+    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
     filename = cached_file_name(card)
     image_path = Path.join([cache_dir, String.downcase(card["set"]), "images", filename])
-    File.read!(image_path)
+
+    case File.read(image_path) do
+      {:ok, image} -> image
+      {:error, _} -> download_card_image(card)
+    end
+  end
+
+  def download_card_image(card) do
+    cache_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
+    image_path = Path.join([cache_dir, String.downcase(card["set"]), "images"])
+    File.mkdir_p(image_path)
+
+    filename = cached_file_name(card)
+    image_blob = Scryfall.get_image(card["image_uri"])
+    File.write!(Path.join([image_path, filename]), image_blob)
+
+    image_blob
   end
 
   def cached_file_name(%{"name" => name, "set" => set, "collector_number" => number}) do

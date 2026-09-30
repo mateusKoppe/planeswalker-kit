@@ -12,9 +12,6 @@ defmodule Cli do
 
       ["print-cards", folder] ->
         get_card_list(folder, only_printed: true)
-
-      ["save-card-list", card_list] ->
-        Collection.save_card_list(card_list)
     end
   end
 

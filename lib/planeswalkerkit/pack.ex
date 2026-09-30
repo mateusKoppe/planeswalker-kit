@@ -12,6 +12,7 @@ defmodule Pack do
     :rand.seed(:exs1024, seed)
 
     pack = open_pack(config, cards)
+    IO.inspect(pack)
 
     if old_seed != :undefined do
       :rand.seed(old_seed)

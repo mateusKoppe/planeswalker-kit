@@ -22,33 +22,16 @@ defmodule Collection do
     |> String.replace(":", "_.._")
   end
 
-  ## TODO: Handle errors
-  def download_images(image_bucket) do
-    Enum.each(image_bucket, fn {image_uri, files} ->
-      image_blob = Scryfall.get_image(image_uri)
-
-      files
-      |> Enum.map(&Collection.sanitize_filename/1)
-      |> Enum.each(fn file ->
-        File.write!(file, image_blob)
-        IO.puts("#{file} saved")
-      end)
-    end)
-  end
-
   def save_cards(cards, folder, opts \\ []) do
     File.mkdir_p(folder)
 
     with_id = Keyword.get(opts, :with_id, true)
 
-    to_download =
-      Enum.map(
-        cards,
-        &{&1["image_uri"], "#{folder}/#{Collection.get_card_file_name(&1, with_id: with_id)}"}
-      )
-      |> Enum.group_by(fn {key, _} -> key end, fn {_, value} -> value end)
-
-    download_images(to_download)
+    Enum.each(cards, fn card ->
+      filepath = Path.join(folder, Collection.get_card_file_name(with_id: with_id))
+      image = Card.get_image(card)
+      File.write(filepath, image)
+    end)
   end
 
   ## TODO: Handle invalid format
@@ -93,58 +76,53 @@ defmodule Collection do
     end)
   end
 
-  def save_card_list(file) do
-    text_list = File.read!(file)
-    regex = ~r/(?<name>.+) \((?<set>[A-Z0-0]{3})\) (?<collector_number>\d{3})/i
+  def is_pack_available(token) do
+    db_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
+    packs_log_file = Path.join([db_dir, "packs_logs.csv"])
 
-    to_fetch_bucket =
-      String.split(text_list, "\n")
-      |> Enum.reduce({"", []}, fn line, {header, list} ->
-        case {header, line} do
-          {"", _} ->
-            {line, list}
+    if File.exists?(packs_log_file) do
+      packs_log_file
+      |> File.stream!()
+      |> Enum.all?(&(not String.contains?(&1, token)))
+    else
+      ## If logs don't exist it can open everything
+      true
+    end
+  end
 
-          {_, ""} ->
-            {"", list}
+  def log_opened_pack(token, player) do
+    db_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cache_dir]
+    packs_log_file = Path.join([db_dir, "packs_logs.csv"])
 
-          _ ->
-            {header, list ++ [Regex.named_captures(regex, line) |> Map.put("folder", header)]}
-        end
-      end)
-      |> elem(1)
-      |> Enum.group_by(& &1["set"])
-      |> Map.new(fn {set, cards} -> {set, Enum.group_by(cards, & &1["collector_number"])} end)
-
-    images_to_download =
-      Enum.flat_map(to_fetch_bucket, fn {set, set_cards} ->
-        card_image_bucket =
-          Scryfall.get_cards(%{"set" => set, "unique" => "prints"})
-          |> Map.new(
-            &{String.pad_leading(&1["collector_number"], 3, "0"), &1["image_uris"]["png"]}
-          )
-
-        Map.new(set_cards, fn {cn, cards} ->
-          {card_image_bucket[cn], Enum.map(cards, &"#{&1["folder"]}/#{get_card_file_name(&1)}")}
-        end)
-      end)
-
-    download_images(images_to_download)
+    File.write!(packs_log_file, "#{token},#{player}\n", [:append])
   end
 
   def open_seeded_pack(player, token) do
     {status, %{seed: seed, expansion: expansion}} = BoosterPackToken.verify(token)
     pack = Pack.open_seeded_pack(expansion, seed)
 
-    cards_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cards_folder]
-    booster_dir = Path.join([cards_dir, player, "boosters", token])
-    File.mkdir_p(booster_dir)
+    IO.puts("CAN OPEN THIS????????????")
+    can_open = is_pack_available(token)
+    IO.inspect(can_open)
 
-    Enum.each(pack, fn card ->
-      filename = get_card_file_name(card)
-      image = Card.get_image(card)
-      File.write!(Path.join([booster_dir, filename]), image)
-    end)
+    if can_open do
+      IO.inspect(can_open)
 
-    pack
+      cards_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cards_dir]
+      booster_dir = Path.join([cards_dir, player, "boosters", token])
+      File.mkdir_p(booster_dir)
+
+      Enum.each(pack, fn card ->
+        filename = get_card_file_name(card)
+        image = Card.get_image(card)
+        File.write!(Path.join([booster_dir, filename]), image)
+      end)
+
+      log_opened_pack(token, player)
+
+      {:ok, pack}
+    else
+      {:error, "Already opened"}
+    end
   end
 end

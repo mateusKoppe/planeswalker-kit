@@ -11,8 +11,9 @@ config :planeswalkerkit,
   generators: [timestamp_type: :utc_datetime]
 
 config :planeswalkerkit, Planeswalkerkit,
-  cards_folder: System.get_env("CARDS_FOLDER"),
-  cache_folder: System.get_env("CACHE_FOLDER")
+  cards_dir: System.get_env("CARDS_DIR"),
+  cache_dir: System.get_env("CACHE_DIR") || Path.join([System.get_env("HOME"), ".cache", "planeswalkerkit"]),
+  db_dir: System.get_env("DB_DIR") || Path.join([System.get_env("HOME"), ".cache", "planeswalkerkit", "db"])
 
 # Configure the endpoint
 config :planeswalkerkit, PlaneswalkerkitWeb.Endpoint,
