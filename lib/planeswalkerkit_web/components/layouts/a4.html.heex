@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <.live_title default="Planeswalkerkit" suffix=" · Phoenix Framework" phx-no-format>{assigns[:page_title]}</.live_title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #FAFAFA;
+        font-family: Arial, sans-serif;
+        font-size: 12pt;
+      }
+
+      .page {
+        width: 21cm;
+        height: 29.7cm;
+        padding: 2cm; /* Keeps content well-within print safe bounds */
+        margin: 1cm auto;
+        background: white;
+        border: 1px #D3D3D3 solid;
+        border-radius: 5px;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      @media print {
+        body {
+          background: none;
+        }
+        .page {
+          margin: 0;
+          border: none;
+          border-radius: 0;
+          width: initial;
+          min-height: initial;
+          box-shadow: none;
+          background: none;
+          page-break-after: always; /* Creates a clean split for multi-page documents */
+        }
+      }
+    </style>
+  </head>
+  <body>
+    {@inner_content}
+  </body>
+</html>

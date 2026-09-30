@@ -97,17 +97,14 @@ defmodule Collection do
     File.write!(packs_log_file, "#{token},#{player}\n", [:append])
   end
 
+  ## TODO: Handle errors
   def open_seeded_pack(player, token) do
-    {status, %{seed: seed, expansion: expansion}} = BoosterPackToken.verify(token)
+    {_status, %{seed: seed, expansion: expansion}} = BoosterPackToken.verify(token)
     pack = Pack.open_seeded_pack(expansion, seed)
 
-    IO.puts("CAN OPEN THIS????????????")
     can_open = is_pack_available(token)
-    IO.inspect(can_open)
 
     if can_open do
-      IO.inspect(can_open)
-
       cards_dir = Application.get_env(:planeswalkerkit, Planeswalkerkit)[:cards_dir]
       booster_dir = Path.join([cards_dir, player, "boosters", token])
       File.mkdir_p(booster_dir)

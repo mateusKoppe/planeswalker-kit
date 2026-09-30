@@ -1,7 +1,7 @@
 defmodule PlaneswalkerkitWeb.BoosterController do
   use PlaneswalkerkitWeb, :controller
 
-  def index(conn, %{"player" => player}) do
+  def index(conn, _) do
     pack =
       Pack.open_seeded_pack("dis", 123)
 
@@ -24,5 +24,24 @@ defmodule PlaneswalkerkitWeb.BoosterController do
       {:error, msg} ->
         text(conn, msg)
     end
+  end
+
+  def generate(conn, _params) do
+    packs =
+      Enum.map(1..4, fn _ ->
+        pack_token = BoosterPackToken.generate(1)
+
+        {:ok, image} =
+          "http://localhost:4000/boosters/redeem?code=#{pack_token}"
+            |> QRCode.create()
+            |> QRCode.render()
+            |> QRCode.to_base64()
+
+        image
+      end)
+
+    conn
+    |> put_root_layout(false)
+    |> render(:generate, layout: {PlaneswalkerkitWeb.Layouts, "a4"}, packs: packs)
   end
 end

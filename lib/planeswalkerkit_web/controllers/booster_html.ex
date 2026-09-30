@@ -8,4 +8,6 @@ defmodule PlaneswalkerkitWeb.BoosterHTML do
       <% end %>
     """
   end
+
+  embed_templates "booster_html/*"
 end
