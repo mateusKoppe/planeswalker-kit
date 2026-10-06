@@ -1,14 +1,14 @@
-defmodule Planeswalkerkit.MixProject do
+defmodule CardDimension.MixProject do
   use Mix.Project
 
   def project do
     [
-      app: :planeswalkerkit,
+      app: :card_dimension,
       version: "0.1.0",
       elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
-      escript: [main_module: Cli],
+      escript: [main_module: CardDimension.Cli],
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
@@ -21,7 +21,7 @@ defmodule Planeswalkerkit.MixProject do
   # Type `mix help compile.app` for more information.
   def application do
     [
-      mod: {Planeswalkerkit.Application, []},
+      mod: {CardDimension.Application, []},
       extra_applications: [:logger, :runtime_tools]
     ]
   end
@@ -41,9 +41,10 @@ defmodule Planeswalkerkit.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:req, "~> 0.7.4"},
-      {:qr_code, "~> 3.2.0"},
       {:phoenix, "~> 1.8.15"},
+      {:phoenix_ecto, "~> 4.5"},
+      {:ecto_sql, "~> 3.13"},
+      {:myxql, ">= 0.0.0"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.2.0"},
@@ -53,7 +54,9 @@ defmodule Planeswalkerkit.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:req, "~> 0.7.4"},
+      {:qr_code, "~> 3.2.0"},
     ]
   end
 
@@ -65,11 +68,14 @@ defmodule Planeswalkerkit.MixProject do
   # See the documentation for `Mix` for more info on aliases.
   defp aliases do
     [
-      setup: ["deps.get", "assets.setup", "assets.build"],
+      setup: ["deps.get", "ecto.setup", "assets.setup", "assets.build"],
+      "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
+      "ecto.reset": ["ecto.drop", "ecto.setup"],
+      test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.setup": ["esbuild.install --if-missing"],
-      "assets.build": ["compile", "esbuild planeswalkerkit"],
+      "assets.build": ["compile", "esbuild card_dimension"],
       "assets.deploy": [
-        "esbuild planeswalkerkit --minify",
+        "esbuild card_dimension --minify",
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]

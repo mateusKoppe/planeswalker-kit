@@ -7,24 +7,20 @@
 # General application configuration
 import Config
 
-config :planeswalkerkit,
+config :card_dimension,
+  ecto_repos: [CardDimension.Repo],
   generators: [timestamp_type: :utc_datetime]
 
-config :planeswalkerkit, Planeswalkerkit,
-  cards_dir: System.get_env("CARDS_DIR"),
-  cache_dir: System.get_env("CACHE_DIR") || Path.join([System.get_env("HOME"), ".cache", "planeswalkerkit"]),
-  db_dir: System.get_env("DB_DIR") || Path.join([System.get_env("HOME"), ".cache", "planeswalkerkit", "db"])
-
 # Configure the endpoint
-config :planeswalkerkit, PlaneswalkerkitWeb.Endpoint,
+config :card_dimension, CardDimensionWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,
   render_errors: [
-    formats: [html: PlaneswalkerkitWeb.ErrorHTML, json: PlaneswalkerkitWeb.ErrorJSON],
+    formats: [html: CardDimensionWeb.ErrorHTML, json: CardDimensionWeb.ErrorJSON],
     layout: false
   ],
-  pubsub_server: Planeswalkerkit.PubSub,
-  live_view: [signing_salt: "NTw+gj9Y"]
+  pubsub_server: CardDimension.PubSub,
+  live_view: [signing_salt: "om+5fx4B"]
 
 # Configure LiveView
 config :phoenix_live_view,
@@ -34,7 +30,7 @@ config :phoenix_live_view,
 # Configure esbuild (the version is required)
 config :esbuild,
   version: "0.25.4",
-  planeswalkerkit: [
+  card_dimension: [
     args:
       ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
     cd: Path.expand("../assets", __DIR__),

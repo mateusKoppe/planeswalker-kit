@@ -1,4 +1,4 @@
-defmodule PlaneswalkerkitWeb.ConnCase do
+defmodule CardDimensionWeb.ConnCase do
   @moduledoc """
   This module defines the test case to be used by
   tests that require setting up a connection.
@@ -11,7 +11,7 @@ defmodule PlaneswalkerkitWeb.ConnCase do
   we enable the SQL sandbox, so changes done to the database
   are reverted at the end of every test. If you are using
   PostgreSQL, you can even run database tests asynchronously
-  by setting `use PlaneswalkerkitWeb.ConnCase, async: true`, although
+  by setting `use CardDimensionWeb.ConnCase, async: true`, although
   this option is not recommended for other databases.
   """
 
@@ -20,18 +20,19 @@ defmodule PlaneswalkerkitWeb.ConnCase do
   using do
     quote do
       # The default endpoint for testing
-      @endpoint PlaneswalkerkitWeb.Endpoint
+      @endpoint CardDimensionWeb.Endpoint
 
-      use PlaneswalkerkitWeb, :verified_routes
+      use CardDimensionWeb, :verified_routes
 
       # Import conveniences for testing with connections
       import Plug.Conn
       import Phoenix.ConnTest
-      import PlaneswalkerkitWeb.ConnCase
+      import CardDimensionWeb.ConnCase
     end
   end
 
-  setup _tags do
+  setup tags do
+    CardDimension.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
 end

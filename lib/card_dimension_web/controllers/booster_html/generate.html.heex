@@ -1,0 +1,51 @@
+<style>
+    * {
+      box-sizing: border-box;
+      }
+
+    .qr {
+      width: 5cm;
+    }
+
+    .booster-packs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0.1cm;
+    }
+
+    .cards-preview {
+      # display: inline-block;
+      font-size: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+
+      .card-title {
+        margin: 0;
+
+      }
+
+      img {
+        # height: 1.76cm;
+        # width: 1.26cm;
+        width: 100%; 
+      }
+    }
+</style>
+
+<div class="page">
+  <div class="booster-packs">
+    <%= for pack <- @packs do %>
+      <div class="cards-preview">
+        <%!-- <h2 class="card-title"> fasfdsf </h2> --%>
+        <%= for card <- pack do %>
+          <img src={"http://localhost:4000/cards/image/#{card}"} />
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <%!-- <%= for pack_qr <- @packs do %> --%>
+  <%!--   <img class="qr" src={"data:image/svg+xml;base64,#{pack_qr}"} /> --%>
+  <%!-- <% end %> --%>
+</div>

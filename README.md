@@ -1,4 +1,4 @@
-# Planeswalkerkit
+# CardDimension
 
 To start your Phoenix server:
 
