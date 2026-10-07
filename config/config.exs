@@ -7,6 +7,19 @@
 # General application configuration
 import Config
 
+config :card_dimension, :scopes,
+  player: [
+    default: true,
+    module: CardDimension.Accounts.Scope,
+    assign_key: :current_scope,
+    access_path: [:player, :id],
+    schema_key: :player_id,
+    schema_type: :id,
+    schema_table: :players,
+    test_data_fixture: CardDimension.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_player
+  ]
+
 config :card_dimension,
   ecto_repos: [CardDimension.Repo],
   generators: [timestamp_type: :utc_datetime]
@@ -21,6 +34,15 @@ config :card_dimension, CardDimensionWeb.Endpoint,
   ],
   pubsub_server: CardDimension.PubSub,
   live_view: [signing_salt: "om+5fx4B"]
+
+# Configure the mailer
+#
+# By default it uses the "Local" adapter which stores the emails
+# locally. You can see the emails in your browser, at "/dev/mailbox".
+#
+# For production it's recommended to configure a different adapter
+# at the `config/runtime.exs`.
+config :card_dimension, CardDimension.Mailer, adapter: Swoosh.Adapters.Local
 
 # Configure LiveView
 config :phoenix_live_view,

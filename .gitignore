@@ -35,5 +35,6 @@ card_dimension-*.tar
 npm-debug.log
 /assets/node_modules/
 
-card_dimension
+# bin
+/card_dimension
 .env
