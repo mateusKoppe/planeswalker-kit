@@ -76,7 +76,7 @@ defmodule CardDimension.Accounts do
   """
   def register_player(attrs) do
     %Player{}
-    |> Player.email_changeset(attrs)
+    |> Player.registration_changeset(attrs)
     |> Repo.insert()
   end
 
@@ -99,7 +99,7 @@ defmodule CardDimension.Accounts do
   @doc """
   Returns an `%Ecto.Changeset{}` for changing the player email.
 
-  See `CardDimension.Accounts.Player.email_changeset/3` for a list of supported options.
+  See `CardDimension.Accounts.Player.registration_changeset/3` for a list of supported options.
 
   ## Examples
 
@@ -108,7 +108,7 @@ defmodule CardDimension.Accounts do
 
   """
   def change_player_email(player, attrs \\ %{}, opts \\ []) do
-    Player.email_changeset(player, attrs, opts)
+    Player.registration_changeset(player, attrs, opts)
   end
 
   @doc """
@@ -122,7 +122,7 @@ defmodule CardDimension.Accounts do
     Repo.transact(fn ->
       with {:ok, query} <- PlayerToken.verify_change_email_token_query(token, context),
            %PlayerToken{sent_to: email} <- Repo.one(query),
-           {:ok, player} <- Repo.update(Player.email_changeset(player, %{email: email})),
+           {:ok, player} <- Repo.update(Player.registration_changeset(player, %{email: email})),
            {_count, _result} <-
              Repo.delete_all(from(PlayerToken, where: [player_id: ^player.id, context: ^context])) do
         {:ok, player}

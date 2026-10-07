@@ -24,6 +24,16 @@ defmodule CardDimensionWeb.PlayerLive.Registration do
 
         <.form for={@form} id="registration_form" phx-submit="save" phx-change="validate">
           <.input
+            field={@form[:nickname]}
+            type="text"
+            label="Nickname"
+            autocomplete="nickname"
+            spellcheck="false"
+            required
+            phx-mounted={JS.focus()}
+          />
+
+          <.input
             field={@form[:email]}
             type="email"
             label="Email"

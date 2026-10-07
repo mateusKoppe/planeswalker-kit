@@ -4,6 +4,7 @@ defmodule CardDimension.Accounts.Player do
 
   schema "players" do
     field :email, :string
+    field :nickname, :string
     field :password, :string, virtual: true, redact: true
     field :hashed_password, :string, redact: true
     field :confirmed_at, :utc_datetime
@@ -23,10 +24,13 @@ defmodule CardDimension.Accounts.Player do
       uniqueness of the email, useful when displaying live validations.
       Defaults to `true`.
   """
-  def email_changeset(player, attrs, opts \\ []) do
-    player
-    |> cast(attrs, [:email])
+  def registration_changeset(player, attrs, opts \\ []) do
+    response = player
+    |> cast(attrs, [:email, :nickname])
     |> validate_email(opts)
+
+    IO.inspect(response)
+    response
   end
 
   defp validate_email(changeset, opts) do

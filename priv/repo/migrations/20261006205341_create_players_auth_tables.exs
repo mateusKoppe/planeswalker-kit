@@ -4,13 +4,14 @@ defmodule CardDimension.Repo.Migrations.CreatePlayersAuthTables do
   def change do
     create table(:players) do
       add :email, :string, null: false, size: 160
+      add :nickname, :string, null: false, size: 160
       add :hashed_password, :string
       add :confirmed_at, :utc_datetime
 
       timestamps(type: :utc_datetime)
     end
 
-    create unique_index(:players, [:email])
+    # create unique_index(:players, [:email])
 
     create table(:players_tokens) do
       add :player_id, references(:players, on_delete: :delete_all), null: false
@@ -22,7 +23,7 @@ defmodule CardDimension.Repo.Migrations.CreatePlayersAuthTables do
       timestamps(type: :utc_datetime, updated_at: false)
     end
 
-    create index(:players_tokens, [:player_id])
-    create unique_index(:players_tokens, [:context, :token])
+    # create index(:players_tokens, [:player_id])
+    # create unique_index(:players_tokens, [:context, :token])
   end
 end
