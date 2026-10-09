@@ -59,7 +59,8 @@ defmodule CardDimension.MixProject do
       {:bandit, "~> 1.5"},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.7.4"},
-      {:qr_code, "~> 3.2.0"}
+      {:qr_code, "~> 3.2.0"},
+      {:image, "~> 0.38"}
     ]
   end
 

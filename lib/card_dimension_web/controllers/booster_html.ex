@@ -4,7 +4,7 @@ defmodule CardDimensionWeb.BoosterHTML do
   def index(assigns) do
     ~H"""
       <%= for card <- @pack do %>
-        <img width="300" style="display: inline-block" src={"http://localhost:4000/cards/image/#{card}"}/>
+        <img width="300" style="display: inline-block" src={"/cards/image/#{card}"}/>
       <% end %>
     """
   end

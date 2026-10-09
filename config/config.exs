@@ -26,8 +26,9 @@ config :card_dimension,
 
 config :card_dimension, CardDimension,
   cards_dir: System.get_env("CARDS_DIR"),
-  cache_dir: System.get_env("CACHE_DIR") || Path.join([System.get_env("HOME"), ".cache", "card_dimension"]),
-  db_dir: System.get_env("DB_DIR") || Path.join([System.get_env("HOME"), ".cache", "card_dimension", "db"])
+  cache_dir:
+    System.get_env("CACHE_DIR") || Path.join([System.get_env("HOME"), ".cache", "card_dimension"]),
+  db_dir: System.get_env("DB_DIR") || Path.join([System.get_env("CARDS_DIR"), ".db"])
 
 # Configure the endpoint
 config :card_dimension, CardDimensionWeb.Endpoint,
@@ -39,6 +40,9 @@ config :card_dimension, CardDimensionWeb.Endpoint,
   ],
   pubsub_server: CardDimension.PubSub,
   live_view: [signing_salt: "om+5fx4B"]
+
+config :card_dimension, CardDimension.BoosterPackToken,
+  secret_key: System.get_env("BOOSTER_PACK_SECRET_KEY") || "booster_pack_secret_key"
 
 # Configure the mailer
 #

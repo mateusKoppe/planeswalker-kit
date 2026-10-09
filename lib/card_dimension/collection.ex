@@ -16,7 +16,7 @@ defmodule CardDimension.Collection do
       ) do
     with_id = Keyword.get(opts, :with_id, true)
     id = if with_id, do: " (#{generate_card_local_id()})", else: ""
-    "#{String.upcase(set)}-#{String.pad_leading(collector_number, 3, "0")} - #{name}#{id}.png"
+    "#{String.upcase(set)}-#{String.pad_leading(collector_number, 3, "0")} - #{sanitize_filename(name)}#{id}.png"
   end
 
   def sanitize_filename(filename) do
@@ -80,7 +80,7 @@ defmodule CardDimension.Collection do
   end
 
   def is_pack_available(token) do
-    db_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
+    db_dir = Application.get_env(:card_dimension, CardDimension)[:db_dir]
     packs_log_file = Path.join([db_dir, "packs_logs.csv"])
 
     if File.exists?(packs_log_file) do
@@ -94,7 +94,7 @@ defmodule CardDimension.Collection do
   end
 
   def log_opened_pack(token, player) do
-    db_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
+    db_dir = Application.get_env(:card_dimension, CardDimension)[:db_dir]
     packs_log_file = Path.join([db_dir, "packs_logs.csv"])
 
     File.write!(packs_log_file, "#{token},#{player}\n", [:append])
@@ -115,6 +115,7 @@ defmodule CardDimension.Collection do
       Enum.each(pack, fn card ->
         filename = get_card_file_name(card)
         image = Card.get_image(card)
+
         File.write!(Path.join([booster_dir, filename]), image)
       end)
 

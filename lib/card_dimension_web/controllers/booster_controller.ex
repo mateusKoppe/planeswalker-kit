@@ -1,5 +1,5 @@
 defmodule CardDimensionWeb.BoosterController do
-  alias CardDimension.{Pack, Card, Collection}
+  alias CardDimension.{Pack, Card, Collection, BoosterPackToken}
   use CardDimensionWeb, :controller
 
   def index(conn, _) do
@@ -27,10 +27,10 @@ defmodule CardDimensionWeb.BoosterController do
       render(conn, :index, pack: formated_pack)
     else
       {:token, nil} ->
-        text(conn, "Invalid Code")
+        text(conn, "Invalid Token")
 
       {:player, nil} ->
-        render(conn, :redeem_error)
+        render(conn, :redeem_error, token: token)
 
       {:error, msg} ->
         text(conn, msg)
@@ -38,35 +38,29 @@ defmodule CardDimensionWeb.BoosterController do
   end
 
   def generate(conn, _params) do
-    pack_sample =
-      Pack.open_packs("gpt", 1)
-      |> hd()
-      |> Enum.map(&Card.cached_file_name(&1))
-
+    set_id = 4
     packs =
-      Enum.map(1..15, fn _ ->
-        # pack_token = BoosterPackToken.generate(1)
-        # IO.puts("Generated pack: #{pack_token}")
+      Enum.map(1..14, fn _ ->
+        %{token: token, seed: seed} = BoosterPackToken.generate(set_id)
 
-        # {:ok, image} =
-        #   "http://localhost:4000/boosters/redeem?token=#{pack_token}"
-        #   |> QRCode.create()
-        #   |> QRCode.render()
-        #   |> QRCode.to_base64()
+        cards =
+          Pack.open_seeded_pack(CardDimension.BoosterPackToken.id_to_expansion(set_id), seed)
+          |> Enum.map(&Card.cached_file_name(&1))
 
-        # image
+        {:ok, qrcode} =
+          url(~p"/boosters/redeem?token=#{token}")
+          |> QRCode.create()
+          |> QRCode.render()
+          |> QRCode.to_base64()
 
-        Pack.open_packs("gpt", 1)
-        |> hd()
-        |> Enum.map(&Card.cached_file_name(&1))
+        %{qrcode: qrcode, token: token, cards: cards}
       end)
 
     conn
     |> put_root_layout(false)
     |> render(:generate,
       layout: {CardDimensionWeb.Layouts, "a4"},
-      packs: packs,
-      pack_sample: pack_sample
+      packs: packs
     )
   end
 end
