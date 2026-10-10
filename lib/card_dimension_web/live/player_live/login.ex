@@ -6,90 +6,101 @@ defmodule CardDimensionWeb.PlayerLive.Login do
   @impl true
   def render(assigns) do
     ~H"""
+    <style>
+      .container {
+        background: rgba(255, 255, 255, 0.3);
+        margin: auto;
+        max-width: 400px;
+        padding: 30px;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+      }
+
+      .title {
+        size: 1.5em;
+        text-align: center;
+      }
+    </style>
     <Layouts.app flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto max-w-sm space-y-4">
-        <div class="text-center">
-          <.header>
-            <p>Log in</p>
-            <:subtitle>
+      <div class="container">
+        <div>
+          <header>
+            <h1 class="title">Log in</h1>
+            <div>
               <%= if @current_scope do %>
                 You need to reauthenticate to perform sensitive actions on your account.
-              <% else %>
-                Don't have an account? <.link
-                  navigate={~p"/players/register"}
-                  class="font-semibold text-brand hover:underline"
-                  phx-no-format
-                >Sign up</.link> for an account now.
+              <%!-- <% else %> --%>
+              <%!--   Don't have an account? <.link --%>
+              <%!--     navigate={~p"/players/register"} --%>
+              <%!--     class="font-semibold text-brand hover:underline" --%>
+              <%!--     phx-no-format --%>
+              <%!--   >Sign up</.link> for an account now. --%>
               <% end %>
-            </:subtitle>
-          </.header>
+            </div>
+          </header>
         </div>
 
-        <div :if={local_mail_adapter?()} class="alert alert-info">
-          <.icon name="hero-information-circle" class="size-6 shrink-0" />
-          <div>
-            <p>You are running the local mail adapter.</p>
-            <p>
-              To see sent emails, visit <.link href="/dev/mailbox" class="underline">the mailbox page</.link>.
-            </p>
-          </div>
+        <div>
+          <p> Entrar com Link mágico </p>
+          <.form
+            :let={f}
+            for={@form}
+            id="login_form_magic"
+            action={~p"/players/log-in"}
+            phx-submit="submit_magic"
+          >
+            <.input
+              readonly={!!@current_scope}
+              field={f[:email]}
+              type="email"
+              label="Email"
+              autocomplete="username"
+              spellcheck="false"
+              required
+              phx-mounted={JS.focus()}
+            />
+            <.button class="button">
+              Entrar com email <span aria-hidden="true">→</span>
+            </.button>
+          </.form>
         </div>
 
-        <.form
-          :let={f}
-          for={@form}
-          id="login_form_magic"
-          action={~p"/players/log-in"}
-          phx-submit="submit_magic"
-        >
-          <.input
-            readonly={!!@current_scope}
-            field={f[:email]}
-            type="email"
-            label="Email"
-            autocomplete="username"
-            spellcheck="false"
-            required
-            phx-mounted={JS.focus()}
-          />
-          <.button class="btn btn-primary w-full">
-            Log in with email <span aria-hidden="true">→</span>
-          </.button>
-        </.form>
+        <hr/>
 
-        <div class="divider">or</div>
-
-        <.form
-          :let={f}
-          for={@form}
-          id="login_form_password"
-          action={~p"/players/log-in"}
-          phx-submit="submit_password"
-          phx-trigger-action={@trigger_submit}
-        >
-          <.input
-            readonly={!!@current_scope}
-            field={f[:email]}
-            type="email"
-            label="Email"
-            autocomplete="username"
-            spellcheck="false"
-            required
-          />
-          <.input
-            field={@form[:password]}
-            type="password"
-            label="Password"
-            autocomplete="current-password"
-            spellcheck="false"
-          />
-          <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
-            Log in and stay logged in <span aria-hidden="true">→</span>
-          </.button>
-          <.button class="btn btn-primary btn-soft w-full mt-2">
-            Log in only this time
-          </.button>
-        </.form>
+        <div>
+          <p> Entrar com Login e Senha </p>
+          <.form
+            :let={f}
+            for={@form}
+            id="login_form_password"
+            action={~p"/players/log-in"}
+            phx-submit="submit_password"
+            phx-trigger-action={@trigger_submit}
+          >
+            <.input
+              readonly={!!@current_scope}
+              field={f[:email]}
+              type="email"
+              label="Email"
+              autocomplete="username"
+              spellcheck="false"
+              required
+            />
+            <.input
+              field={@form[:password]}
+              type="password"
+              label="Password"
+              autocomplete="current-password"
+              spellcheck="false"
+            />
+            <.button class="btn btn-primary w-full" name={@form[:remember_me].name} value="true">
+              Entrar e manter logado <span aria-hidden="true">→</span>
+            </.button>
+            <.button class="btn btn-primary btn-soft w-full mt-2">
+              Entrar só agorinha
+            </.button>
+          </.form>
+        </div>
       </div>
     </Layouts.app>
     """
@@ -120,7 +131,7 @@ defmodule CardDimensionWeb.PlayerLive.Login do
     end
 
     info =
-      "If your email is in our system, you will receive instructions for logging in shortly."
+      "Se você é cadastrado você vai receber um email (se estiver funcionando) com o link para entrar no sistema"
 
     {:noreply,
      socket

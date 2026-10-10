@@ -34,7 +34,6 @@ defmodule CardDimensionWeb.Router do
   # end
 
   ## Authentication routes
-
   scope "/", CardDimensionWeb do
     pipe_through [:browser, :require_authenticated_player]
 
@@ -52,7 +51,7 @@ defmodule CardDimensionWeb.Router do
 
     live_session :current_player,
       on_mount: [{CardDimensionWeb.PlayerAuth, :mount_current_scope}] do
-      live "/players/register", PlayerLive.Registration, :new
+      # live "/players/register", PlayerLive.Registration, :new
       live "/players/log-in", PlayerLive.Login, :new
       live "/players/log-in/:token", PlayerLive.Confirmation, :new
     end

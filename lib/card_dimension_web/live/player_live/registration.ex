@@ -11,7 +11,7 @@ defmodule CardDimensionWeb.PlayerLive.Registration do
       <div class="mx-auto max-w-sm">
         <div class="text-center">
           <.header>
-            Register for an account
+            Register for an invite
             <:subtitle>
               Already registered?
               <.link navigate={~p"/players/log-in"} class="font-semibold text-brand hover:underline">
@@ -44,7 +44,7 @@ defmodule CardDimensionWeb.PlayerLive.Registration do
           />
 
           <.button phx-disable-with="Creating account..." class="btn btn-primary w-full">
-            Create an account
+            Request an invite
           </.button>
         </.form>
       </div>

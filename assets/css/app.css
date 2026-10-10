@@ -1,0 +1,14 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  size: 20px;
+  background-color: #8dc6d9;
+}
+
+.input {
+  background-color: rgba(230, 230, 230, 0.4);
+  border: 2px solid 1px;
+  border-radius: 2px;
+}
