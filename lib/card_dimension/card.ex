@@ -1,5 +1,57 @@
 defmodule CardDimension.Card do
+  use Ecto.Schema
   alias CardDimension.{Scryfall}
+  import Ecto.Changeset
+
+  @derive {Jason.Encoder, only: [:id, :name]}
+  schema "mtg_cards" do
+    field :set
+    field :set_name
+    field :number
+    field :name
+    field :type_line
+    field :image_url
+    field :mana_cost
+    field :oracle_text
+    field :flavor_text
+    ## Shoule be a enum 
+    field :rarity, Ecto.Enum, values: [common: 1, uncommon: 2, rare: 3, mythic: 4, special: 5]
+    field :artist
+    field :power
+    field :toughness
+    field :frame
+    field :colors
+    field :colors_identity
+    field :keywords
+
+    timestamps()
+  end
+
+  def changeset(card, params \\ %{}) do
+    card
+    |> cast(params, [
+      :set,
+      :set_name,
+      :number,
+      :name,
+      :type_line,
+      :image_url,
+      :mana_cost,
+      :oracle_text,
+      :flavor_text,
+      :rarity,
+      :artist,
+      :power,
+      :toughness,
+      :frame,
+      :colors,
+      :colors_identity,
+      :keywords
+    ])
+    |> validate_required([:set, :number, :name, :type_line, :image_url, :mana_cost, :oracle_text])
+    |> unique_constraint([:set, :number])
+  end
+
   def get_image(card) do
     cache_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
     filename = cached_file_name(card)

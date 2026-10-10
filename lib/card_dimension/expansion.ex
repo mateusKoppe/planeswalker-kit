@@ -1,4 +1,5 @@
 defmodule CardDimension.Expansion do
+  alias CardDimension.Repo
   alias CardDimension.{Card, Collection, Scryfall}
 
   def expansion_config("mrd"), do: pack_config_classic_draft()
@@ -51,9 +52,35 @@ defmodule CardDimension.Expansion do
   end
 
   def download_expansion(set) do
-    cards =
+    raw_cards =
       Scryfall.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
-      |> Enum.map(&Card.format_cards/1)
+
+    cards = raw_cards |> Enum.map(&Card.format_cards/1)
+
+    Enum.each(
+      raw_cards,
+      &(%Card{}
+        |> Card.changeset(%{
+          set: &1["set"],
+          set_name: &1["set_name"],
+          number: &1["collector_number"],
+          name: &1["name"],
+          type_line: &1["type_line"],
+          keywords: JSON.encode!(&1["keywords"]),
+          image_url: &1["image_uris"]["png"],
+          mana_cost: &1["mana_cost"],
+          oracle_text: &1["oracle_text"],
+          flavor_text: &1["flavor_text"],
+          rarity: &1["rarity"],
+          artist: &1["artist"],
+          power: &1["power"],
+          toughness: &1["toughness"],
+          frame: &1["frame"],
+          colors: JSON.encode!(&1["colors"]),
+          color_identity: JSON.encode!(&1["color_identity"])
+        })
+        |> Repo.insert())
+    )
 
     cache_cards(set, cards)
     download_expansion_images(set, cards)
