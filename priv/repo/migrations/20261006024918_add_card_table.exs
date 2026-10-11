@@ -2,11 +2,21 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
   use Ecto.Migration
 
   def change do
+    create table(:mtg_products) do
+      add :code, :string, null: false
+      add :name, :string, null: true
+      add :type, :string, null: true
+      add :image_url, :text, null: false
+      add :released_at, :date, null: true
+
+      timestamps()
+    end
+
     create table(:mtg_cards) do
-      add :set, :string, null: false
+      add :name, :string, null: false
+      add :mtg_product_id, references(:mtg_products, on_delete: :delete_all), null: false
       add :set_name, :string, null: true
       add :number, :integer, null: false
-      add :name, :string, null: false
       add :type_line, :string, null: false
       add :image_url, :text, null: false
       add :mana_cost, :string, null: false
@@ -25,6 +35,6 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       timestamps()
     end
 
-    create unique_index(:mtg_cards, [:set, :number])
+    create unique_index(:mtg_cards, [:mtg_product_id, :number])
   end
 end
