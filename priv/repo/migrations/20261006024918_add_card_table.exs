@@ -5,8 +5,9 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
     create table(:mtg_products) do
       add :code, :string, null: false
       add :name, :string, null: true
-      add :type, :string, null: true
-      add :image_url, :text, null: false
+      add :type, :string, default: "expansion"
+      add :block, :string, null: true
+      add :image_url, :text, null: true
       add :released_at, :date, null: true
 
       timestamps()
@@ -15,7 +16,7 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
     create table(:mtg_cards) do
       add :name, :string, null: false
       add :mtg_product_id, references(:mtg_products, on_delete: :delete_all), null: false
-      add :set_name, :string, null: true
+      add :set_code, :string, null: true
       add :number, :integer, null: false
       add :type_line, :string, null: false
       add :image_url, :text, null: false
@@ -27,7 +28,6 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       add :power, :string, null: true
       add :toughness, :string, null: true
       add :frame, :string, null: true
-      # rarity going to be used as enum
       add :colors, :map, default: "[]"
       add :color_identity, :map, default: "[]"
       add :keywords, :map, default: "[]"

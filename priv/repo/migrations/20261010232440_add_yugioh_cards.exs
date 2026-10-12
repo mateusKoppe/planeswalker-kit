@@ -34,5 +34,14 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
     end
 
     create unique_index(:ygo_cards, :set_code)
+
+    create table(:players_ygo_cards, primary_key: false) do
+      add :id, :string, primary_key: true
+      add :player_id, references(:players, on_delete: :delete_all), null: false
+      add :ygo_card_id, references(:ygo_cards, on_delete: :delete_all), null: false
+      add :printed, :boolean, default: false
+
+      timestamps()
+    end
   end
 end

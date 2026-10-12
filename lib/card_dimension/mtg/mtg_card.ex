@@ -1,14 +1,13 @@
-defmodule CardDimension.Card do
+defmodule CardDimension.Mtg.MtgCard do
   use Ecto.Schema
-  alias CardDimension.{Scryfall}
+  alias CardDimension.Mtg.{MtgApi, MtgProduct}
   import Ecto.Changeset
 
   @derive {Jason.Encoder, only: [:id, :name]}
   schema "mtg_cards" do
-    field :set
-    field :set_name
-    field :number
     field :name
+    field :set_code
+    field :number
     field :type_line
     field :image_url
     field :mana_cost
@@ -24,14 +23,15 @@ defmodule CardDimension.Card do
     field :colors_identity
     field :keywords
 
+    belongs_to :mtg_product, MtgProduct
+
     timestamps()
   end
 
   def changeset(card, params \\ %{}) do
     card
     |> cast(params, [
-      :set,
-      :set_name,
+      :set_code,
       :number,
       :name,
       :type_line,
@@ -46,10 +46,21 @@ defmodule CardDimension.Card do
       :frame,
       :colors,
       :colors_identity,
-      :keywords
+      :keywords,
+      :mtg_product_id
     ])
-    |> validate_required([:set, :number, :name, :type_line, :image_url, :mana_cost, :oracle_text])
-    |> unique_constraint([:set, :number]) # TODO: Fix this
+    |> validate_required([
+      :set_code,
+      :number,
+      :name,
+      :type_line,
+      :image_url,
+      :mana_cost,
+      :oracle_text,
+      :mtg_product_id
+    ])
+    # TODO: Fix this
+    |> unique_constraint([:set, :number])
   end
 
   def get_image(card) do
@@ -69,7 +80,7 @@ defmodule CardDimension.Card do
     File.mkdir_p(image_path)
 
     filename = cached_file_name(card)
-    image_blob = Scryfall.get_image(card["image_uri"])
+    image_blob = MtgApi.get_image(card["image_uri"])
     File.write!(Path.join([image_path, filename]), image_blob)
 
     image_blob

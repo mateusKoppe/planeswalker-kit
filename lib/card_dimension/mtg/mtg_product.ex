@@ -1,6 +1,89 @@
-defmodule CardDimension.Expansion do
+defmodule CardDimension.Mtg.MtgProduct do
+  use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.{Card, Collection, Scryfall}
+  alias CardDimension.Mtg.{MtgCard, MtgProduct, Collection, MtgApi}
+  import Ecto.Changeset
+
+  @derive {Jason.Encoder, only: [:id, :name]}
+  schema "mtg_products" do
+    field :name
+    field :code
+    field :block
+    field :type, Ecto.Enum, values: [:expansion]
+    field :image_url
+    field :released_at, :date
+
+    has_many :mtg_cards, MtgCard
+
+    timestamps()
+  end
+
+  def changeset(card, params \\ %{}) do
+    card
+    |> cast(params, [
+      :name,
+      :code,
+      :type,
+      :block,
+      :image_url
+    ])
+    |> validate_required([
+      :name,
+      :code,
+      :type
+    ])
+    |> unique_constraint([:code])
+  end
+
+  def save_set(set_code) do
+
+    with {:ok, res_set} <- MtgApi.get_set_info(set_code) do
+      set = res_set.body
+
+      raw_cards =
+        MtgApi.get_cards(%{"set" => set_code, "order" => "set", "unique" => "art"})
+
+      Repo.transact(fn ->
+        set =
+          changeset(%MtgProduct{}, %{
+            name: set["name"],
+            code: set["code"],
+            type: set["set_type"],
+            block: set["block"],
+            released_at: set["released_at"],
+            image_url: set["icon_svg_uri"]
+          })
+          |> Repo.insert!()
+
+        cards =
+          raw_cards
+          |> Enum.map(fn raw_card ->
+            MtgCard.changeset(%MtgCard{}, %{
+              set_code: set.code <> "-" <> raw_card["collector_number"],
+              number: raw_card["collector_number"],
+              name: raw_card["name"],
+              type_line: raw_card["type_line"],
+              keywords: JSON.encode!(raw_card["keywords"]),
+              image_url: raw_card["image_uris"]["png"],
+              mana_cost: raw_card["mana_cost"],
+              oracle_text: raw_card["oracle_text"],
+              flavor_text: raw_card["flavor_text"],
+              rarity: raw_card["rarity"],
+              artist: raw_card["artist"],
+              power: raw_card["power"],
+              toughness: raw_card["toughness"],
+              frame: raw_card["frame"],
+              colors: JSON.encode!(raw_card["colors"]),
+              color_identity: JSON.encode!(raw_card["color_identity"]),
+              mtg_product_id: set.id
+            })
+            |> Repo.insert()
+          end)
+
+        {:ok, {set, cards}}
+      end)
+    end
+  end
 
   def expansion_config("mrd"), do: pack_config_classic_draft()
   def expansion_config("dst"), do: pack_config_classic_draft()
@@ -53,14 +136,14 @@ defmodule CardDimension.Expansion do
 
   def download_expansion(set) do
     raw_cards =
-      Scryfall.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
+      MtgApi.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
 
-    cards = raw_cards |> Enum.map(&Card.format_cards/1)
+    cards = raw_cards |> Enum.map(&MtgCard.format_cards/1)
 
     Enum.each(
       raw_cards,
-      &(%Card{}
-        |> Card.changeset(%{
+      &(%MtgCard{}
+        |> MtgCard.changeset(%{
           set: &1["set"],
           set_name: &1["set_name"],
           number: &1["collector_number"],
@@ -82,8 +165,8 @@ defmodule CardDimension.Expansion do
         |> Repo.insert())
     )
 
-    cache_cards(set, cards)
-    download_expansion_images(set, cards)
+    # cache_cards(set, cards)
+    # download_expansion_images(set, cards)
   end
 
   def download_expansion_images(set, cards) do

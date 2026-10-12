@@ -1,15 +1,15 @@
-defmodule CardDimension.Pack do
-  alias CardDimension.{Expansion, Pack}
+defmodule CardDimension.Mtg.Pack do
+  alias CardDimension.Mtg.{MtgProduct, Pack}
 
   def open_packs(key, amount \\ 1) do
-    {config, expansion_cards} = Expansion.get_expansion(key)
+    {config, expansion_cards} = MtgProduct.get_expansion(key)
 
     Enum.map(1..amount, fn _ -> open_pack(config, expansion_cards) end)
   end
 
   ## Not the best approach but will work for now
   def open_seeded_pack(set, seed) do
-    {config, cards} = Expansion.get_expansion(set)
+    {config, cards} = MtgProduct.get_expansion(set)
     old_seed = :rand.export_seed()
     :rand.seed(:exs1024, seed)
 

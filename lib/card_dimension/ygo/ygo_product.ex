@@ -8,7 +8,7 @@ defmodule CardDimension.Ygo.YgoProduct do
   schema "ygo_products" do
     field :name
     field :code
-    field :type, Ecto.Enum, values: [:expansion, :tournament_pack, :reprint]
+    field :type, Ecto.Enum, values: [:expansion, :reprint, :tournament_pack]
     field :image_url
     field :released_at, :date
 

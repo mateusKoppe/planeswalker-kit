@@ -1,11 +1,18 @@
-defmodule CardDimension.Scryfall do
-  # alias CardDimension.{}
-
-  @api_url "https://api.scryfall.com/cards/search?"
+defmodule CardDimension.Mtg.MtgApi do
+  @api_url "https://api.scryfall.com"
   @base_headers [
     {"accept", "*/*"},
     {"User-Agent", "MTGExampleApp/1.0"}
   ]
+
+  def get_set_info(set) do
+    Req.new(
+      base_url: @api_url,
+      url: "/sets/" <> set,
+      headers: @base_headers
+    )
+    |> Req.get()
+  end
 
   def get_cards(query) do
     get_cards(query, 1)
@@ -16,13 +23,14 @@ defmodule CardDimension.Scryfall do
       Enum.map(query, fn {key, value} -> "#{key}:#{value}" end)
       |> Enum.join(" ")
 
-    url_query = URI.encode_query(%{"q" => q, "page" => page})
-
     response =
-      Req.get!(
-        @api_url <> url_query,
+      Req.new(
+        base_url: @api_url,
+        url: "/cards/search",
+        params: [q: q, page: page],
         headers: @base_headers
       )
+      |> Req.get!()
 
     next_page =
       if response.body["has_more"] do
