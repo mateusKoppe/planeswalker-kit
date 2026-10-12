@@ -4,13 +4,15 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
   def change do
     create table(:ygo_products) do
       add :name, :string, null: false
-      add :type, :integer, null: false
+      add :type, :string, null: false
       add :code, :string, null: false
-      add :image_url, :text, null: false
+      add :image_url, :text, null: true
       add :released_at, :date, null: true
 
       timestamps()
     end
+
+    create unique_index(:ygo_products, :code)
 
     create table(:ygo_cards) do
       add :ygo_id, :integer, null: false
@@ -30,5 +32,7 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
 
       timestamps()
     end
+
+    create unique_index(:ygo_cards, :set_code)
   end
 end

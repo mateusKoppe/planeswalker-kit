@@ -49,7 +49,7 @@ defmodule CardDimension.Card do
       :keywords
     ])
     |> validate_required([:set, :number, :name, :type_line, :image_url, :mana_cost, :oracle_text])
-    |> unique_constraint([:set, :number])
+    |> unique_constraint([:set, :number]) # TODO: Fix this
   end
 
   def get_image(card) do
