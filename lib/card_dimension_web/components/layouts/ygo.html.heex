@@ -1,0 +1,29 @@
+<body class="ygo">
+  <header id="main-header">
+    <img width="350" src="/images/ygo/logo.png" />
+  </header>
+
+  <div class="container">
+    <ul class="">
+      <%= if @current_scope do %>
+        <li>
+          {@current_scope.player.email}
+        </li>
+        <li>
+          <.link href={~p"/players/settings"}>Settings</.link>
+        </li>
+        <li>
+          <.link href={~p"/players/log-out"} method="delete">Log out</.link>
+        </li>
+      <% else %>
+        <%!-- <li> --%>
+        <%!--   <.link href={~p"/players/register"}>Register</.link> --%>
+        <%!-- </li> --%>
+        <li>
+          <.link href={~p"/players/log-in"}>Log in</.link>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+  {@inner_content}
+</body>

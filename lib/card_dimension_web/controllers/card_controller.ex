@@ -44,19 +44,4 @@ defmodule CardDimensionWeb.CardController do
         |> send_resp(404, "Not Found")
     end
   end
-
-  def index(conn, _) do
-    query = keyword_query()
-
-    json(conn, query)
-  end
-
-  def keyword_query do
-    query =
-      from w in CardRepo,
-        where: w.owner > 0,
-        select: w
-
-    Repo.all(query)
-  end
 end

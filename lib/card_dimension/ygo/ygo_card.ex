@@ -1,16 +1,18 @@
 defmodule CardDimension.Ygo.YgoCard do
-  use Ecto.Schema
+  import Ecto.Query
   import Ecto.Changeset
+  use Ecto.Schema
+  alias CardDimension.Repo
   alias CardDimension.Ygo.{YgoCard, YgoProduct}
 
-  @derive {Jason.Encoder, only: [:id, :name]}
+  @derive {Jason.Encoder, only: [:id, :name, :set_code, :description, :image_url, :typeline, :type, :race, :frame_type, :atk, :def, :level, :attribute]}
   schema "ygo_cards" do
     field :ygo_id, :integer
     field :name
     field :set_code
     field :description
     field :image_url
-    field :typeline
+    field :typeline, {:array, :string}
     field :type
     field :race
     field :frame_type
@@ -56,6 +58,11 @@ defmodule CardDimension.Ygo.YgoCard do
       :ygo_product_id
     ])
     |> unique_constraint([:set_code])
+  end
+
+  def get_cards() do 
+    from(c in YgoCard, where: c.ygo_product_id == 1)
+      |> Repo.all()
   end
 
   def changeset_from_api(card, set) do

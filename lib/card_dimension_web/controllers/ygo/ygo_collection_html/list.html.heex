@@ -1,0 +1,30 @@
+<style>
+#listSetCards {
+  .not-owned {
+    opacity: 0.7;
+    filter: saturate(10%);
+  }
+
+  .card-list {
+    text-align: center;
+  }
+}
+</style>
+
+<main id="listSetCards" class="container">
+  <h1> List </h1>
+
+  <nav class="nav-after-title">
+    <a href="/players/1/sets"> Voltar </a>
+  </nav>
+
+  <%!-- <div class="progress-bar"> --%>
+  <%!--   <div class="bar" style="width: 8%"> <%= ownedPercentage %>% </div> --%>
+  <%!-- </div> --%>
+
+  <div class="card-list">
+    <%= for card <- @cards do %>
+      <img class="card owned" src={card.image_url} loading="lazy" />
+    <% end %>
+  </div>
+</main>

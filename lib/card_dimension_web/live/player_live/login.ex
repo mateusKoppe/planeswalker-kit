@@ -139,7 +139,7 @@ defmodule CardDimensionWeb.PlayerLive.Login do
      |> push_navigate(to: ~p"/players/log-in")}
   end
 
-  defp local_mail_adapter? do
-    Application.get_env(:card_dimension, CardDimension.Mailer)[:adapter] == Swoosh.Adapters.Local
-  end
+  # defp local_mail_adapter? do
+  #   Application.get_env(:card_dimension, CardDimension.Mailer)[:adapter] == Swoosh.Adapters.Local
+  # end
 end

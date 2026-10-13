@@ -1,5 +1,5 @@
 defmodule CardDimensionWeb.BoosterController do
-  alias CardDimension.{Pack, Card, Collection, BoosterPackToken}
+  alias CardDimension.Mtg.{Pack, Card, Collection, BoosterPackToken}
   use CardDimensionWeb, :controller
 
   def index(conn, _) do

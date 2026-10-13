@@ -114,7 +114,7 @@ defmodule CardDimension.Mtg.Collection do
 
       Enum.each(pack, fn card ->
         filename = get_card_file_name(card)
-        image = Card.get_image(card)
+        image = MtgCard.get_image(card)
 
         File.write!(Path.join([booster_dir, filename]), image)
       end)

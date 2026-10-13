@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Yu-Gi-Oh! Font Families
+   ========================================================================== */
+
+/* --- Stone Serif Family --- */
+@font-face {
+  font-family: 'Stone Serif';
+  src: url('/fonts/Stone Serif Semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Stone Serif';
+  src: url('/fonts/Yu-Gi-Oh! ITC Stone Serif LT Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Stone Serif Small Caps';
+  src: url('/fonts/Yu-Gi-Oh! ITC Stone Serif Small Caps Bold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+}
+
+
+/* --- Matrix Family --- */
+@font-face {
+  font-family: 'Matrix Book';
+  src: url('/fonts/Yu-Gi-Oh! Matrix Book.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Matrix Small Caps 1';
+  src: url('/fonts/Yu-Gi-Oh! Matrix Regular Small Caps 1.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Matrix Small Caps 2';
+  src: url('/fonts/Yu-Gi-Oh! Matrix Regular Small Caps 2.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+
+.ygo {
+  background-image: url("/images/ygo/wallpaper-01.jpg");
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+  font-weight: 600;
+  font-family: "Matrix Book";
+  font-size: 21px;
+
+  #main-header {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+
+  /* Tag é para usar, sem medo de css */
+  h1 {
+    font-size: 45px;
+    text-align: center;
+    border-top: 4px solid #ddddddbb;
+    border-left: 4px solid #ddddddbb;
+    border-bottom: 4px solid #333333bb;
+    border-right: 4px solid #333333bb;
+    /* background-color: rgba(0, 0, 0, 0.1); */
+    padding: 5px;
+    margin-bottom: 15px;
+  }
+
+  .container {
+    max-width: 1300px;
+    margin: 30px auto;
+    padding: 15px;
+    background: #c9ab6ba8;
+    backdrop-filter: blur(2px);
+    border: 4px solid rgb(50, 50, 50);
+  }
+
+  .nav-after-title {
+    margin: 10px 5px;
+  }
+
+  .progress-bar {
+    background-color: rgba(255, 255, 255, 0.5);
+    /* border-radius: 10px; */
+    border: 3px solid rgba(20, 20, 20, .7);
+    overflow: hidden;
+    margin: 10px;
+
+    .bar {
+      background-color: #1D9E74;
+      font-size: 15px;
+      padding: 2px;
+      min-height: 20px;
+      text-align: center;
+    }
+  }
+
+  .card-list {
+    display: grid;
+    gap: 3px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .card {
+    width: 100%;
+    transition: .5s all ease;
+
+    &.not-owned {
+      opacity: 0.85;
+      filter: saturate(40%) grayscale(30%);
+    }
+
+    /* &:hover, &.not-owned:hover { */
+    /*   opacity: 1 !important; */
+    /*   transform: scale(1.75); */
+    /*   filter: none !important; */
+    /*   z-index: 2; */
+    /* } */
+  }
+
+}

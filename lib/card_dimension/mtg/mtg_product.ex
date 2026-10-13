@@ -138,7 +138,7 @@ defmodule CardDimension.Mtg.MtgProduct do
     raw_cards =
       MtgApi.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
 
-    cards = raw_cards |> Enum.map(&MtgCard.format_cards/1)
+    # cards = raw_cards |> Enum.map(&MtgCard.format_cards/1)
 
     Enum.each(
       raw_cards,

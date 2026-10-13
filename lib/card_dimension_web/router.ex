@@ -1,5 +1,6 @@
 defmodule CardDimensionWeb.Router do
   use CardDimensionWeb, :router
+  # alias CardDimensionWeb.Ygo.YgoCollectionController
 
   import CardDimensionWeb.PlayerAuth
 
@@ -25,7 +26,7 @@ defmodule CardDimensionWeb.Router do
     get "/boosters/redeem", BoosterController, :redeem_booster
     get "/boosters/generate", BoosterController, :generate
     get "/cards/image/:card", CardController, :card_image
-    get "/cards", CardController, :index
+    # get "/cards", CardController, :index
   end
 
   # Other scopes may use custom stacks.
@@ -43,6 +44,7 @@ defmodule CardDimensionWeb.Router do
       live "/players/settings/confirm-email/:token", PlayerLive.Settings, :confirm_email
     end
 
+    get "/ygo/collection", Ygo.YgoCollectionController, :index
     post "/players/update-password", PlayerSessionController, :update_password
   end
 
