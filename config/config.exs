@@ -25,10 +25,8 @@ config :card_dimension,
   generators: [timestamp_type: :utc_datetime]
 
 config :card_dimension, CardDimension,
-  cards_dir: System.get_env("CARDS_DIR"),
   cache_dir:
-    System.get_env("CACHE_DIR") || Path.join([System.get_env("HOME"), ".cache", "card_dimension"]),
-  db_dir: System.get_env("DB_DIR") || Path.join([System.get_env("CARDS_DIR"), ".db"])
+    System.get_env("CACHE_DIR") || Path.join([System.get_env("HOME"), ".cache", "card_dimension"])
 
 # Configure the endpoint
 config :card_dimension, CardDimensionWeb.Endpoint,

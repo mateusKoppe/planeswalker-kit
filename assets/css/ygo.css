@@ -63,6 +63,26 @@
   }
 
 
+  .menu-group {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .menu {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    a {
+      padding: 3px 6px;
+      margin: 2px;
+      border: 1px solid #333;
+      background-color: #6aa971;
+    }
+  }
+
+
   /* Tag é para usar, sem medo de css */
   h1 {
     font-size: 45px;
@@ -120,12 +140,5 @@
       filter: saturate(40%) grayscale(30%);
     }
 
-    /* &:hover, &.not-owned:hover { */
-    /*   opacity: 1 !important; */
-    /*   transform: scale(1.75); */
-    /*   filter: none !important; */
-    /*   z-index: 2; */
-    /* } */
   }
-
 }

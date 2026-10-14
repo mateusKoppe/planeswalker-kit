@@ -3,11 +3,22 @@
     <img width="350" src="/images/ygo/logo.png" />
   </header>
 
-  <div class="container">
-    <ul class="">
+  <div class="container menu-group">
+    <ul class="menu">
+      <li>
+        <.link href={~p"/ygo/cards"}>Cards</.link>
+      </li>
+      <li>
+        <.link href={~p"/ygo/trades"}>Trades</.link>
+      </li>
+      <%!-- <li> --%>
+      <%!--   <.link href={~p"/ygo/players"}>Jogadores</.link> --%>
+      <%!-- </li> --%>
+    </ul>
+    <ul class="menu">
       <%= if @current_scope do %>
         <li>
-          {@current_scope.player.email}
+          {@current_scope.player.nickname}
         </li>
         <li>
           <.link href={~p"/players/settings"}>Settings</.link>
