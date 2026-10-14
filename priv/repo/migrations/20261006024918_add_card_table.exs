@@ -13,9 +13,9 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       timestamps()
     end
 
-    create table(:mtg_cards) do
+    create table(:mtg_card_models) do
       add :name, :string, null: false
-      add :mtg_product_id, references(:mtg_products, on_delete: :delete_all), null: false
+      add :product_id, references(:mtg_products, on_delete: :delete_all), null: false
       add :set_code, :string, null: true
       add :number, :integer, null: false
       add :type_line, :string, null: false
@@ -35,6 +35,6 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       timestamps()
     end
 
-    create unique_index(:mtg_cards, [:mtg_product_id, :number])
+    create unique_index(:mtg_card_models, [:product_id, :number])
   end
 end

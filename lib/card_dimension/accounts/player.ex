@@ -2,6 +2,7 @@ defmodule CardDimension.Accounts.Player do
   use Ecto.Schema
   import Ecto.Changeset
 
+  @derive {Jason.Encoder, only: [:id, :email, :nickname]}
   schema "players" do
     field :email, :string
     field :nickname, :string

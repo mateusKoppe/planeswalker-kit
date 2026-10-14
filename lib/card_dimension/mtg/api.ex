@@ -1,4 +1,4 @@
-defmodule CardDimension.Mtg.MtgApi do
+defmodule CardDimension.Mtg.Api do
   @api_url "https://api.scryfall.com"
   @base_headers [
     {"accept", "*/*"},

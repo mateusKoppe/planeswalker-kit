@@ -6,7 +6,7 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
       add :description, :text, null: true
       add :player_creator_id, references(:players, on_delete: :delete_all), null: false
       add :player_target_id, references(:players, on_delete: :delete_all), null: false
-      add :player_last_change, references(:players, on_delete: :delete_all), null: false
+      add :player_last_change_id, references(:players, on_delete: :delete_all), null: false
       add :status, :string, default: "open"
       add :closed_at, :date, null: true
 
@@ -14,9 +14,8 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
     end
 
     create table(:ygo_trades_cards) do
-      add :description, :text, null: false
-      add :ygo_trade_id, references(:ygo_trades, on_delete: :delete_all), null: false
-      add :ygo_card_id, references(:ygo_cards, on_delete: :delete_all), null: false
+      add :trade_id, references(:ygo_trades, on_delete: :delete_all), null: false
+      add :card_id, references(:ygo_cards, type: :string, on_delete: :delete_all), null: false
 
       timestamps()
     end
@@ -25,7 +24,7 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
       add :description, :text, null: true
       add :player_creator_id, references(:players, on_delete: :delete_all), null: false
       add :player_target_id, references(:players, on_delete: :delete_all), null: false
-      add :player_last_change, references(:players, on_delete: :delete_all), null: false
+      add :player_last_change_id, references(:players, on_delete: :delete_all), null: false
       add :status, :string, default: "open"
       add :closed_at, :date, null: true
 
@@ -34,8 +33,8 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
 
     create table(:mtg_trades_cards) do
       add :description, :text, null: false
-      add :mtg_trade_id, references(:mtg_trades, on_delete: :delete_all), null: false
-      add :mtg_card_id, references(:mtg_cards, on_delete: :delete_all), null: false
+      add :trade_id, references(:mtg_trades, on_delete: :delete_all), null: false
+      add :card_id, references(:mtg_cards, type: :string, on_delete: :delete_all), null: false
 
       timestamps()
     end

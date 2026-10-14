@@ -1,18 +1,19 @@
-defmodule CardDimension.Ygo.YgoCard do
+defmodule CardDimension.Ygo.CardModel do
   import Ecto.Query
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Ygo.{YgoCard, YgoProduct}
+  alias CardDimension.Ygo.{CardModel, Product, Card}
 
-  @derive {Jason.Encoder, only: [:id, :name, :set_code, :description, :image_url, :typeline, :type, :race, :frame_type, :atk, :def, :level, :attribute]}
-  schema "ygo_cards" do
+  # TODO: Handle :typeline,
+  @derive {Jason.Encoder, only: [:id, :name, :set_code, :description, :image_url,  :type, :race, :frame_type, :atk, :def, :level, :attribute]}
+  schema "ygo_card_models" do
     field :ygo_id, :integer
     field :name
     field :set_code
     field :description
     field :image_url
-    field :typeline, {:array, :string}
+    # field :typeline
     field :type
     field :race
     field :frame_type
@@ -21,7 +22,8 @@ defmodule CardDimension.Ygo.YgoCard do
     field :level, :integer
     field :attribute
 
-    belongs_to :ygo_product, YgoProduct
+    belongs_to :product, Product
+    has_many :cards, Card
 
     timestamps()
   end
@@ -43,7 +45,7 @@ defmodule CardDimension.Ygo.YgoCard do
       :def,
       :level,
       :attribute,
-      :ygo_product_id
+      :product_id
     ])
     |> validate_required([
       :ygo_id,
@@ -55,13 +57,13 @@ defmodule CardDimension.Ygo.YgoCard do
       :type,
       :race,
       :frame_type,
-      :ygo_product_id
+      :product_id
     ])
     |> unique_constraint([:set_code])
   end
 
   def get_cards() do 
-    from(c in YgoCard, where: c.ygo_product_id == 1)
+    from(c in CardModel, where: c.product_id == 1)
       |> Repo.all()
   end
 
@@ -76,10 +78,10 @@ defmodule CardDimension.Ygo.YgoCard do
           &Regex.compile!(set.code <> "-\\d+") |> Regex.match?(&1["set_code"])
         )
 
-    changeset(%YgoCard{}, %{
+    changeset(%CardModel{}, %{
       ygo_id: card["id"],
       name: card["name"],
-      ygo_product_id: set.id,
+      product_id: set.id,
       set_code: card_set["set_code"],
       description: card["desc"],
       image_url: "https://images.ygoprodeck.com/images/cards/#{card["id"]}.jpg",

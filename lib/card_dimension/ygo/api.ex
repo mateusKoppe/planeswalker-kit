@@ -1,4 +1,4 @@
-defmodule CardDimension.Ygo.YgoApi do
+defmodule CardDimension.Ygo.Api do
   @api_url "https://db.ygoprodeck.com/api/v7"
 
   ## There is no filtering in the endpoint

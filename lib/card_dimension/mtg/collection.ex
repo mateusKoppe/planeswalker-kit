@@ -1,5 +1,5 @@
 defmodule CardDimension.Mtg.Collection do
-  alias CardDimension.Mtg.{Collection, MtgCard, Pack, BoosterPackToken}
+  alias CardDimension.Mtg.{Collection, CardModel, Pack, BoosterPackToken}
 
 
   def generate_card_local_id() do
@@ -32,7 +32,7 @@ defmodule CardDimension.Mtg.Collection do
 
     Enum.each(cards, fn card ->
       filepath = Path.join(folder, Collection.get_card_file_name(card, with_id: with_id))
-      image = MtgCard.get_image(card)
+      image = CardModel.get_image(card)
       File.write(filepath, image)
     end)
   end
@@ -114,7 +114,7 @@ defmodule CardDimension.Mtg.Collection do
 
       Enum.each(pack, fn card ->
         filename = get_card_file_name(card)
-        image = MtgCard.get_image(card)
+        image = CardModel.get_image(card)
 
         File.write!(Path.join([booster_dir, filename]), image)
       end)

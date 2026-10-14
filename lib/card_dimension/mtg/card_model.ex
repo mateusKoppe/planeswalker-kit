@@ -1,10 +1,10 @@
-defmodule CardDimension.Mtg.MtgCard do
+defmodule CardDimension.Mtg.CardModel do
   use Ecto.Schema
-  alias CardDimension.Mtg.{MtgApi, MtgProduct}
+  alias CardDimension.Mtg.{Api, Product}
   import Ecto.Changeset
 
   @derive {Jason.Encoder, only: [:id, :name]}
-  schema "mtg_cards" do
+  schema "mtg_card_models" do
     field :name
     field :set_code
     field :number
@@ -23,7 +23,7 @@ defmodule CardDimension.Mtg.MtgCard do
     field :colors_identity
     field :keywords
 
-    belongs_to :mtg_product, MtgProduct
+    belongs_to :product, Product
 
     timestamps()
   end
@@ -47,7 +47,7 @@ defmodule CardDimension.Mtg.MtgCard do
       :colors,
       :colors_identity,
       :keywords,
-      :mtg_product_id
+      :product_id
     ])
     |> validate_required([
       :set_code,
@@ -57,7 +57,7 @@ defmodule CardDimension.Mtg.MtgCard do
       :image_url,
       :mana_cost,
       :oracle_text,
-      :mtg_product_id
+      :product_id
     ])
     # TODO: Fix this
     |> unique_constraint([:set, :number])
@@ -80,7 +80,7 @@ defmodule CardDimension.Mtg.MtgCard do
     File.mkdir_p(image_path)
 
     filename = cached_file_name(card)
-    image_blob = MtgApi.get_image(card["image_uri"])
+    image_blob = Api.get_image(card["image_uri"])
     File.write!(Path.join([image_path, filename]), image_blob)
 
     image_blob

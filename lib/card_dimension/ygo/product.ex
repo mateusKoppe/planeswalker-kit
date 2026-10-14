@@ -1,8 +1,8 @@
-defmodule CardDimension.Ygo.YgoProduct do
+defmodule CardDimension.Ygo.Product do
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Ygo.{YgoApi, YgoCard, YgoProduct}
+  alias CardDimension.Ygo.{Api, CardModel, Product}
 
   @derive {Jason.Encoder, only: [:id, :name]}
   schema "ygo_products" do
@@ -12,7 +12,7 @@ defmodule CardDimension.Ygo.YgoProduct do
     field :image_url
     field :released_at, :date
 
-    has_many :ygo_cards, YgoCard
+    has_many :card_models, CardModel
 
     timestamps()
   end
@@ -36,15 +36,15 @@ defmodule CardDimension.Ygo.YgoProduct do
   end
 
   def save_set(set_name, type) do
-    with {:ok, res_info} <- YgoApi.get_sets_info(),
-         {:ok, res_cards} <- YgoApi.get_set_cards(set_name) do
+    with {:ok, res_info} <- Api.get_sets_info(),
+         {:ok, res_cards} <- Api.get_set_cards(set_name) do
       set_info =
         res_info.body
         |> Enum.find(&(&1["set_name"] == set_name))
 
       Repo.transact(fn ->
         set =
-          changeset(%YgoProduct{}, %{
+          changeset(%Product{}, %{
             name: set_info["set_name"],
             code: set_info["set_code"],
             type: type,
@@ -56,7 +56,7 @@ defmodule CardDimension.Ygo.YgoProduct do
         cards =
           res_cards.body["data"]
           |> Enum.map(fn raw_card ->
-            change_set = YgoCard.changeset_from_api(raw_card, set)
+            change_set = CardModel.changeset_from_api(raw_card, set)
             ## Some sets have invalid set-codes, like Europe Magic Ruler
             if Map.has_key?(change_set.changes, :set_code), do: Repo.insert!(change_set)
           end)

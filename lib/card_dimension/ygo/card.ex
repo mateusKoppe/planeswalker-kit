@@ -1,18 +1,17 @@
-defmodule CardDimension.Ygo.YgoCollection do
+defmodule CardDimension.Ygo.Card do
   import Ecto.Query
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Ygo.{YgoCard, YgoCollection}
+  alias CardDimension.Ygo.{CardModel, Card}
   alias CardDimension.Account.Player
 
-  @derive {Jason.Encoder, only: [:id]}
+  @derive {Jason.Encoder, only: [:id, :card_model, :player]}
   @primary_key {:id, :string, autogenerate: false}
-  schema "players_ygo_cards" do
-    # field :id, :string
+  schema "ygo_cards" do
     field :printed, :boolean, default: false
 
-    belongs_to :ygo_card, YgoCard
+    belongs_to :card_model, CardModel
     belongs_to :player, Player
 
     timestamps()
@@ -23,24 +22,24 @@ defmodule CardDimension.Ygo.YgoCollection do
     |> cast(params, [
       :id,
       :printed,
-      :ygo_card_id,
+      :card_id,
       :player_id
     ])
     |> validate_required([
       :id,
-      :ygo_card_id,
+      :card_id,
       :player_id
     ])
     |> unique_constraint([:id])
   end
 
   def get_collection(player_id) do
-    from(yc in YgoCollection,
-      join: card in assoc(yc, :ygo_card),
-      join: product in assoc(card, :ygo_product),
-      where: yc.player_id == ^player_id,
-      order_by: [product.released_at, card.set_code],
-      select: card
+    from(card in Card,
+      join: model in assoc(card, :card_model),
+      join: product in assoc(model, :product),
+      where: card.player_id == ^player_id,
+      order_by: [product.released_at, model.set_code],
+      select: model
     )
     |> Repo.all()
 

@@ -1,7 +1,7 @@
-defmodule CardDimension.Mtg.MtgProduct do
+defmodule CardDimension.Mtg.Product do
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Mtg.{MtgCard, MtgProduct, Collection, MtgApi}
+  alias CardDimension.Mtg.{CardModel, Product, Collection, Api}
   import Ecto.Changeset
 
   @derive {Jason.Encoder, only: [:id, :name]}
@@ -13,7 +13,7 @@ defmodule CardDimension.Mtg.MtgProduct do
     field :image_url
     field :released_at, :date
 
-    has_many :mtg_cards, MtgCard
+    has_many :mtg_cards, CardModel
 
     timestamps()
   end
@@ -37,15 +37,15 @@ defmodule CardDimension.Mtg.MtgProduct do
 
   def save_set(set_code) do
 
-    with {:ok, res_set} <- MtgApi.get_set_info(set_code) do
+    with {:ok, res_set} <- Api.get_set_info(set_code) do
       set = res_set.body
 
       raw_cards =
-        MtgApi.get_cards(%{"set" => set_code, "order" => "set", "unique" => "art"})
+        Api.get_cards(%{"set" => set_code, "order" => "set", "unique" => "art"})
 
       Repo.transact(fn ->
         set =
-          changeset(%MtgProduct{}, %{
+          changeset(%Product{}, %{
             name: set["name"],
             code: set["code"],
             type: set["set_type"],
@@ -58,7 +58,7 @@ defmodule CardDimension.Mtg.MtgProduct do
         cards =
           raw_cards
           |> Enum.map(fn raw_card ->
-            MtgCard.changeset(%MtgCard{}, %{
+            CardModel.changeset(%CardModel{}, %{
               set_code: set.code <> "-" <> raw_card["collector_number"],
               number: raw_card["collector_number"],
               name: raw_card["name"],
@@ -75,7 +75,7 @@ defmodule CardDimension.Mtg.MtgProduct do
               frame: raw_card["frame"],
               colors: JSON.encode!(raw_card["colors"]),
               color_identity: JSON.encode!(raw_card["color_identity"]),
-              mtg_product_id: set.id
+              product_id: set.id
             })
             |> Repo.insert()
           end)
@@ -136,14 +136,14 @@ defmodule CardDimension.Mtg.MtgProduct do
 
   def download_expansion(set) do
     raw_cards =
-      MtgApi.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
+      Api.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
 
-    # cards = raw_cards |> Enum.map(&MtgCard.format_cards/1)
+    # cards = raw_cards |> Enum.map(&CardModel.format_cards/1)
 
     Enum.each(
       raw_cards,
-      &(%MtgCard{}
-        |> MtgCard.changeset(%{
+      &(%CardModel{}
+        |> CardModel.changeset(%{
           set: &1["set"],
           set_name: &1["set_name"],
           number: &1["collector_number"],

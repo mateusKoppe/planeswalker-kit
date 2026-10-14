@@ -18,6 +18,10 @@ defmodule CardDimensionWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :ygo_layout do
+    plug :put_layout, {CardDimensionWeb.Layouts, "ygo.html"}
+  end
+
   scope "/", CardDimensionWeb do
     pipe_through :browser
 
@@ -44,7 +48,12 @@ defmodule CardDimensionWeb.Router do
       live "/players/settings/confirm-email/:token", PlayerLive.Settings, :confirm_email
     end
 
-    get "/ygo/collection", Ygo.YgoCollectionController, :index
+    scope "/ygo", Ygo do
+      pipe_through :ygo_layout
+      resources "/trades", TradeController
+      get "/cards", CardController, :index
+    end
+
     post "/players/update-password", PlayerSessionController, :update_password
   end
 
@@ -62,7 +71,7 @@ defmodule CardDimensionWeb.Router do
     delete "/players/log-out", PlayerSessionController, :delete
   end
 
-    # Enable LiveDashboard and Swoosh mailbox preview in development
+  # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:card_dimension, :dev_routes) do
     # If you want to use the LiveDashboard in production, you should put
     # it behind authentication and allow only admins to access it.
@@ -78,6 +87,4 @@ defmodule CardDimensionWeb.Router do
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
-
-
 end
