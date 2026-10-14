@@ -6,7 +6,8 @@ defmodule CardDimension.Repo.Migrations.AddPlayerCards do
       add :id, :string, primary_key: true
       add :player_id, references(:players, on_delete: :delete_all), null: false
       add :card_model_id, references(:mtg_card_models, on_delete: :delete_all), null: false
-      add :printed, :boolean, default: false
+      add :printed_at, :date, null: true
+      add :recycled_at, :date, null: true
 
       timestamps()
     end

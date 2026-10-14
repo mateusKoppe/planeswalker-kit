@@ -55,8 +55,6 @@ defmodule CardDimension.Mtg.CardModel do
       :name,
       :type_line,
       :image_url,
-      :mana_cost,
-      :oracle_text,
       :product_id
     ])
     # TODO: Fix this

@@ -9,7 +9,8 @@ defmodule CardDimension.Ygo.Card do
   @derive {Jason.Encoder, only: [:id, :card_model, :player]}
   @primary_key {:id, :string, autogenerate: false}
   schema "ygo_cards" do
-    field :printed, :boolean, default: false
+    field :printed_at, :date
+    field :recycled_at, :date
 
     belongs_to :card_model, CardModel
     belongs_to :player, Player
@@ -21,7 +22,8 @@ defmodule CardDimension.Ygo.Card do
     card
     |> cast(params, [
       :id,
-      :printed,
+      :printed_at,
+      :recycled_at,
       :card_id,
       :player_id
     ])

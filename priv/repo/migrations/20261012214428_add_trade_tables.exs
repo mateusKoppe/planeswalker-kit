@@ -32,7 +32,6 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
     end
 
     create table(:mtg_trades_cards) do
-      add :description, :text, null: false
       add :trade_id, references(:mtg_trades, on_delete: :delete_all), null: false
       add :card_id, references(:mtg_cards, type: :string, on_delete: :delete_all), null: false
 

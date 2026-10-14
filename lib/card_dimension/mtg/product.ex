@@ -36,7 +36,6 @@ defmodule CardDimension.Mtg.Product do
   end
 
   def save_set(set_code) do
-
     with {:ok, res_set} <- Api.get_set_info(set_code) do
       set = res_set.body
 

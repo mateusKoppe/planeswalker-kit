@@ -20,8 +20,8 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       add :number, :integer, null: false
       add :type_line, :string, null: false
       add :image_url, :text, null: false
-      add :mana_cost, :string, null: false
-      add :oracle_text, :text, null: false
+      add :mana_cost, :string, default: ""
+      add :oracle_text, :text, default: ""
       add :flavor_text, :text, null: true
       add :rarity, :integer, null: false
       add :artist, :string, null: true

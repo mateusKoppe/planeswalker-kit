@@ -13,7 +13,7 @@ defmodule CardDimension.Ygo.CardModel do
     field :set_code
     field :description
     field :image_url
-    # field :typeline
+    field :typeline, {:array, :string}, default: []
     field :type
     field :race
     field :frame_type
