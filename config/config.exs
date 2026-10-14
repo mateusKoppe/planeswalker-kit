@@ -24,9 +24,7 @@ config :card_dimension,
   ecto_repos: [CardDimension.Repo],
   generators: [timestamp_type: :utc_datetime]
 
-config :card_dimension, CardDimension,
-  cache_dir:
-    System.get_env("CACHE_DIR") || Path.join([System.get_env("HOME"), ".cache", "card_dimension"])
+config :card_dimension, CardDimension, cache_dir: "priv/static/images/cache"
 
 # Configure the endpoint
 config :card_dimension, CardDimensionWeb.Endpoint,

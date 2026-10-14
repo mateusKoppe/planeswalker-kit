@@ -20,7 +20,7 @@
 
   <div class="card-list">
     <%= for card <- @cards do %>
-      <img class="card owned" src={card.image_url} loading="lazy" />
+      <img class="card owned" src={"/images/cache/ygo/#{card.ygo_id}.jpg"} loading="lazy" />
     <% end %>
   </div>
 </main>

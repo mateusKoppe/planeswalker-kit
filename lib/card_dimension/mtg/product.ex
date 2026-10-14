@@ -13,7 +13,7 @@ defmodule CardDimension.Mtg.Product do
     field :image_url
     field :released_at, :date
 
-    has_many :mtg_cards, CardModel
+    has_many :cards_models, CardModel
 
     timestamps()
   end
@@ -35,53 +35,15 @@ defmodule CardDimension.Mtg.Product do
     |> unique_constraint([:code])
   end
 
-  def save_set(set_code) do
-    with {:ok, res_set} <- Api.get_set_info(set_code) do
-      set = res_set.body
-
-      raw_cards =
-        Api.get_cards(%{"set" => set_code, "order" => "set", "unique" => "art"})
-
-      Repo.transact(fn ->
-        set =
-          changeset(%Product{}, %{
-            name: set["name"],
-            code: set["code"],
-            type: set["set_type"],
-            block: set["block"],
-            released_at: set["released_at"],
-            image_url: set["icon_svg_uri"]
-          })
-          |> Repo.insert!()
-
-        cards =
-          raw_cards
-          |> Enum.map(fn raw_card ->
-            CardModel.changeset(%CardModel{}, %{
-              set_code: set.code <> "-" <> raw_card["collector_number"],
-              number: raw_card["collector_number"],
-              name: raw_card["name"],
-              type_line: raw_card["type_line"],
-              keywords: JSON.encode!(raw_card["keywords"]),
-              image_url: raw_card["image_uris"]["png"],
-              mana_cost: raw_card["mana_cost"],
-              oracle_text: raw_card["oracle_text"],
-              flavor_text: raw_card["flavor_text"],
-              rarity: raw_card["rarity"],
-              artist: raw_card["artist"],
-              power: raw_card["power"],
-              toughness: raw_card["toughness"],
-              frame: raw_card["frame"],
-              colors: JSON.encode!(raw_card["colors"]),
-              color_identity: JSON.encode!(raw_card["color_identity"]),
-              product_id: set.id
-            })
-            |> Repo.insert()
-          end)
-
-        {:ok, {set, cards}}
-      end)
-    end
+  def changeset_from_api(raw_set) do
+    changeset(%Product{}, %{
+      name: raw_set["name"],
+      code: raw_set["code"],
+      type: raw_set["set_type"],
+      block: raw_set["block"],
+      released_at: raw_set["released_at"],
+      image_url: raw_set["icon_svg_uri"]
+    })
   end
 
   def expansion_config("mrd"), do: pack_config_classic_draft()
@@ -120,68 +82,4 @@ defmodule CardDimension.Mtg.Product do
 
   def config_remove_basic_land(), do: &(not String.contains?(&1["type_line"], "Basic Land"))
   def config_filter_rarity(rarity), do: &(&1["rarity"] == rarity)
-
-  def get_expansion(set) do
-    cache_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
-    cache_set_file = "#{cache_dir}/#{set}/set_cards.json"
-
-    cards =
-      File.read!(cache_set_file) |> JSON.decode!()
-
-    config = expansion_config(set)
-
-    {config, cards}
-  end
-
-  def download_expansion(set) do
-    raw_cards =
-      Api.get_cards(%{"set" => set, "order" => "set", "unique" => "art"})
-
-    # cards = raw_cards |> Enum.map(&CardModel.format_cards/1)
-
-    Enum.each(
-      raw_cards,
-      &(%CardModel{}
-        |> CardModel.changeset(%{
-          set: &1["set"],
-          set_name: &1["set_name"],
-          number: &1["collector_number"],
-          name: &1["name"],
-          type_line: &1["type_line"],
-          keywords: JSON.encode!(&1["keywords"]),
-          image_url: &1["image_uris"]["png"],
-          mana_cost: &1["mana_cost"],
-          oracle_text: &1["oracle_text"],
-          flavor_text: &1["flavor_text"],
-          rarity: &1["rarity"],
-          artist: &1["artist"],
-          power: &1["power"],
-          toughness: &1["toughness"],
-          frame: &1["frame"],
-          colors: JSON.encode!(&1["colors"]),
-          color_identity: JSON.encode!(&1["color_identity"])
-        })
-        |> Repo.insert())
-    )
-
-    # cache_cards(set, cards)
-    # download_expansion_images(set, cards)
-  end
-
-  def download_expansion_images(set, cards) do
-    cache_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
-    cache_set_images = Path.join([cache_dir, set, "images"])
-    Collection.save_cards(cards, cache_set_images, with_id: false)
-  end
-
-  def cache_cards(set, cards) do
-    cache_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
-    set_folder = Path.join([cache_dir, set])
-    File.mkdir_p(set_folder)
-
-    cache_set_file = "#{set_folder}/set_cards.json"
-
-    json = JSON.encode!(cards)
-    File.write!(cache_set_file, json)
-  end
 end

@@ -29,7 +29,7 @@ defmodule CardDimensionWeb.Router do
     get "/boosters", BoosterController, :index
     get "/boosters/redeem", BoosterController, :redeem_booster
     get "/boosters/generate", BoosterController, :generate
-    get "/cards/image/:card", CardController, :card_image
+    get "/cached-images", CachedImageController, :card_image
     # get "/cards", CardController, :index
   end
 
@@ -51,6 +51,11 @@ defmodule CardDimensionWeb.Router do
     scope "/ygo", Ygo do
       pipe_through :ygo_layout
       resources "/trades", TradeController
+      get "/cards", CardController, :index
+    end
+
+    scope "/mtg", Mtg do
+      pipe_through :ygo_layout
       get "/cards", CardController, :index
     end
 

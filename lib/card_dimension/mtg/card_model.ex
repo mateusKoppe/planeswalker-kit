@@ -1,13 +1,32 @@
 defmodule CardDimension.Mtg.CardModel do
   use Ecto.Schema
-  alias CardDimension.Mtg.{Api, Product}
+  alias CardDimension.Mtg.{Api, Product, CardModel}
   import Ecto.Changeset
 
-  @derive {Jason.Encoder, only: [:id, :name]}
+  @derive {Jason.Encoder,
+           only: [
+             :id,
+             :name,
+             :set_code,
+             :number,
+             :type_line,
+             :image_url,
+             :mana_cost,
+             :oracle_text,
+             :flavor_text,
+             :rarity,
+             :artist,
+             :power,
+             :toughness,
+             :frame,
+             :colors,
+             :color_identity,
+             :keywords
+           ]}
   schema "mtg_card_models" do
     field :name
     field :set_code
-    field :number
+    field :number, :integer
     field :type_line
     field :image_url
     field :mana_cost
@@ -19,9 +38,9 @@ defmodule CardDimension.Mtg.CardModel do
     field :power
     field :toughness
     field :frame
-    field :colors
-    field :colors_identity
-    field :keywords
+    field :colors, {:array, :string}, default: []
+    field :color_identity, {:array, :string}, default: []
+    field :keywords, {:array, :string}, default: []
 
     belongs_to :product, Product
 
@@ -61,43 +80,42 @@ defmodule CardDimension.Mtg.CardModel do
     |> unique_constraint([:set, :number])
   end
 
-  def get_image(card) do
-    cache_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
-    filename = cached_file_name(card)
-    image_path = Path.join([cache_dir, String.downcase(card["set"]), "images", filename])
+  def changeset_from_api(set, raw_card) do
+    changeset(%CardModel{}, %{
+      set_code: set.code <> "-" <> raw_card["collector_number"],
+      number: raw_card["collector_number"],
+      name: raw_card["name"],
+      type_line: raw_card["type_line"],
+      keywords: JSON.encode!(raw_card["keywords"]),
+      image_url: raw_card["image_uris"]["png"],
+      mana_cost: raw_card["mana_cost"],
+      oracle_text: raw_card["oracle_text"],
+      flavor_text: raw_card["flavor_text"],
+      rarity: raw_card["rarity"],
+      artist: raw_card["artist"],
+      power: raw_card["power"],
+      toughness: raw_card["toughness"],
+      frame: raw_card["frame"],
+      colors: JSON.encode!(raw_card["colors"]),
+      color_identity: JSON.encode!(raw_card["color_identity"]),
+      product_id: set.id
+    })
+  end
 
-    case File.read(image_path) do
-      {:ok, image} -> image
-      {:error, _} -> download_card_image(card)
+  def cache_image(card) do
+    cache_dir = Application.fetch_env!(:card_dimension, CardDimension)[:cache_dir]
+    image_dir = Path.join([cache_dir, "mtg"])
+    File.mkdir_p(image_dir)
+
+    image_path = Path.join([image_dir, card.set_code <> ".png"])
+
+    if File.exists?(image_path) do
+      {:ok, was_cached?: true}
+    else
+      image_blob = Api.get_image(card.image_url)
+      File.write!(image_path, image_blob)
+      IO.puts("Image #{image_path} saved.")
+      {:ok, was_cached?: false}
     end
-  end
-
-  def download_card_image(card) do
-    cache_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
-    image_path = Path.join([cache_dir, String.downcase(card["set"]), "images"])
-    File.mkdir_p(image_path)
-
-    filename = cached_file_name(card)
-    image_blob = Api.get_image(card["image_uri"])
-    File.write!(Path.join([image_path, filename]), image_blob)
-
-    image_blob
-  end
-
-  def cached_file_name(%{"name" => name, "set" => set, "collector_number" => number}) do
-    card_file_name = String.replace(name, "//", "_,,_")
-    "#{String.upcase(set)}-#{String.pad_leading(number, 3, "0")} - #{card_file_name}.png"
-  end
-
-  def format_cards(raw_card) do
-    %{
-      "name" => raw_card["name"],
-      "set" => raw_card["set"],
-      "rarity" => raw_card["rarity"],
-      "colors" => raw_card["colors"],
-      "type_line" => raw_card["type_line"],
-      "collector_number" => raw_card["collector_number"],
-      "image_uri" => raw_card["image_uris"]["png"]
-    }
   end
 end

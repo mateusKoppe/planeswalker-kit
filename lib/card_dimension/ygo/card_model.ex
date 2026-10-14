@@ -3,10 +3,23 @@ defmodule CardDimension.Ygo.CardModel do
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Ygo.{CardModel, Product, Card}
+  alias CardDimension.Ygo.{CardModel, Product, Card, Api}
 
-  # TODO: Handle :typeline,
-  @derive {Jason.Encoder, only: [:id, :name, :set_code, :description, :image_url,  :type, :race, :frame_type, :atk, :def, :level, :attribute]}
+  @derive {Jason.Encoder,
+           only: [
+             :id,
+             :name,
+             :set_code,
+             :description,
+             :image_url,
+             :type,
+             :race,
+             :frame_type,
+             :atk,
+             :def,
+             :level,
+             :attribute
+           ]}
   schema "ygo_card_models" do
     field :ygo_id, :integer
     field :name
@@ -62,9 +75,9 @@ defmodule CardDimension.Ygo.CardModel do
     |> unique_constraint([:set_code])
   end
 
-  def get_cards() do 
+  def get_cards() do
     from(c in CardModel, where: c.product_id == 1)
-      |> Repo.all()
+    |> Repo.all()
   end
 
   def changeset_from_api(card, set) do
@@ -75,7 +88,7 @@ defmodule CardDimension.Ygo.CardModel do
       ) ||
         Enum.find(
           card["card_sets"],
-          &Regex.compile!(set.code <> "-\\d+") |> Regex.match?(&1["set_code"])
+          &(Regex.compile!(set.code <> "-\\d+") |> Regex.match?(&1["set_code"]))
         )
 
     changeset(%CardModel{}, %{
@@ -94,5 +107,23 @@ defmodule CardDimension.Ygo.CardModel do
       level: card["level"],
       attribute: card["attribute"]
     })
+  end
+
+  def cache_image(card) do
+    cache_dir = Application.fetch_env!(:card_dimension, CardDimension)[:cache_dir]
+    image_dir = Path.join([cache_dir, "ygo"])
+    File.mkdir_p(image_dir)
+
+    image_path = Path.join([image_dir, "#{card.ygo_id}.jpg"])
+
+    if File.exists?(image_path) do
+      {:ok, was_cached?: true}
+    else
+      image_response = Req.get!(card.image_url)
+      image_blob = image_response.body
+      File.write!(image_path, image_blob)
+      IO.puts("Image #{image_path} saved.")
+      {:ok, was_cached?: false}
+    end
   end
 end

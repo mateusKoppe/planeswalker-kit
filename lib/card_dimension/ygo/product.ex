@@ -35,6 +35,16 @@ defmodule CardDimension.Ygo.Product do
     |> unique_constraint([:code])
   end
 
+  def changeset_from_api(type, set_info) do
+    Product.changeset(%Product{}, %{
+      name: set_info["set_name"],
+      code: set_info["set_code"],
+      type: type,
+      released_at: set_info["tcg_date"],
+      image_url: ""
+    })
+  end
+
   def save_set(set_name, type) do
     with {:ok, res_info} <- Api.get_sets_info(),
          {:ok, res_cards} <- Api.get_set_cards(set_name) do

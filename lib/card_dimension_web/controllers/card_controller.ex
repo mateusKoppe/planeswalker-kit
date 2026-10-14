@@ -1,19 +1,18 @@
-defmodule CardDimensionWeb.CardController do
-  import Ecto.Query
-  alias CardDimension.{CardRepo, Repo}
+defmodule CardDimensionWeb.CachedImageController do
   use CardDimensionWeb, :controller
 
-  def card_image(conn, %{"card" => card} = params) do
-    size = Map.get(params, "size", "medium")
-    cache_dir = Application.get_env(:card_dimension, CardDimension)[:cache_dir]
-    regex = ~r/^(?<set>[A-Z]{3})-(?<collector_number>\d{3}) - (?<name>.+)\.png/i
-    card_info = Regex.named_captures(regex, card)
-    card_file_name = String.replace(card, "//", "_,,_")
-    IO.inspect(card)
-    IO.inspect(card_file_name)
-    image_path = Path.join([cache_dir, String.downcase(card_info["set"]), "images", card_file_name])
+  @cache_dir "priv/static/cached"
 
-    case Image.open(image_path) do
+  def card_image(conn, %{"image" => image}) do
+    filename =
+      :crypto.hash(:sha256, image)
+      |> Base.encode16(case: :lower)
+
+    size = "normal"
+
+    filepath = Path.join([@cache_dir, "#{filename}.png"])
+
+    case Image.open(filepath) do
       {:ok, image} ->
         resized_img =
           case size do
@@ -40,8 +39,19 @@ defmodule CardDimensionWeb.CardController do
         |> send_resp(200, compressed_binary)
 
       {:error, _} ->
+        response = Req.get!(image)
+        blob = response.body
+
+        Image.write!(Image.open!(blob), filepath,
+          suffix: ".png",
+          minimize_file_size: true,
+          strip_metadata: true,
+          compression: 9
+        )
+
         conn
-        |> send_resp(404, "Not Found")
+        |> put_resp_content_type("image/png")
+        |> send_resp(200, blob)
     end
   end
 end
