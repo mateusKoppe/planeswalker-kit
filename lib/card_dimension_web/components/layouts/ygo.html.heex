@@ -3,13 +3,14 @@
     <img width="350" src="/images/ygo/logo.png" />
   </header>
 
-  <div class="container menu-group">
+  <div class="container">
+  <div class="menu-group">
     <ul class="menu">
       <li>
-        <.link href={~p"/ygo/cards"}>Cards</.link>
+        <.link href={~p"/ygo/cards"}>Cartas</.link>
       </li>
       <li>
-        <.link href={~p"/ygo/trades"}>Trades</.link>
+        <.link href={~p"/ygo/trades"}>Trocas</.link>
       </li>
       <%!-- <li> --%>
       <%!--   <.link href={~p"/ygo/players"}>Jogadores</.link> --%>
@@ -19,6 +20,9 @@
       <%= if @current_scope do %>
         <li>
           {@current_scope.player.nickname}
+        </li>
+        <li>
+          <.link href={~p"/mtg/cards"}>Mtg</.link>
         </li>
         <li>
           <.link href={~p"/players/settings"}>Settings</.link>
@@ -36,7 +40,6 @@
       <% end %>
     </ul>
   </div>
-  <div class="container">
     {@inner_content}
   </div>
 </body>

@@ -3,11 +3,10 @@ defmodule CardDimensionWeb.Mtg.CardController do
   use CardDimensionWeb, :controller
 
   def index(conn, _params) do
-    # player = conn.assigns.current_scope.player
-    cards = Mtg.list_cards()
-      |> Enum.map(& &1.card_model)
+    player = conn.assigns.current_scope.player
 
-    # conn |> json(%{cards: Enum.map(cards, & &1.card_model.name)})
+    cards =
+      Mtg.list_cards(player.id)
 
     conn
     |> render(:list,

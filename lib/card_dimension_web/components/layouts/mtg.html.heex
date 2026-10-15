@@ -1,0 +1,45 @@
+<body class="mtg">
+  <header id="main-header">
+    <img width="350" src="/images/mtg/logo.png" />
+  </header>
+
+  <div class="container">
+    <div class="menu-group">
+      <ul class="menu">
+        <li>
+          <.link href={~p"/mtg/cards"}>Cartas</.link>
+        </li>
+        <li>
+          <.link href={~p"/mtg/trades"}>Trocas</.link>
+        </li>
+        <%!-- <li> --%>
+        <%!--   <.link href={~p"/ygo/players"}>Jogadores</.link> --%>
+        <%!-- </li> --%>
+      </ul>
+      <ul class="menu">
+        <%= if @current_scope do %>
+          <li>
+            {@current_scope.player.nickname}
+          </li>
+          <li>
+            <.link href={~p"/ygo/cards"}>Ygo</.link>
+          </li>
+          <li>
+            <.link href={~p"/players/settings"}>Settings</.link>
+          </li>
+          <li>
+            <.link href={~p"/players/log-out"} method="delete">Log out</.link>
+          </li>
+        <% else %>
+          <%!-- <li> --%>
+          <%!--   <.link href={~p"/players/register"}>Register</.link> --%>
+          <%!-- </li> --%>
+          <li>
+            <.link href={~p"/players/log-in"}>Log in</.link>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+    {@inner_content}
+  </div>
+</body>

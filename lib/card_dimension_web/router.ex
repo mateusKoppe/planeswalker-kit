@@ -22,6 +22,10 @@ defmodule CardDimensionWeb.Router do
     plug :put_layout, {CardDimensionWeb.Layouts, "ygo.html"}
   end
 
+  pipeline :mtg_layout do
+    plug :put_layout, {CardDimensionWeb.Layouts, "mtg.html"}
+  end
+
   scope "/", CardDimensionWeb do
     pipe_through :browser
 
@@ -55,7 +59,7 @@ defmodule CardDimensionWeb.Router do
     end
 
     scope "/mtg", Mtg do
-      pipe_through :ygo_layout
+      pipe_through :mtg_layout
       get "/cards", CardController, :index
     end
 

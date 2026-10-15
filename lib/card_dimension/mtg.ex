@@ -5,10 +5,16 @@ defmodule CardDimension.Mtg do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
-  alias CardDimension.Mtg.{Card, CardModel, Product}
+  alias CardDimension.Mtg.{Card, CardModel, Product, Api}
 
-  def list_cards do
-    from(Card, preload: :card_model)
+  def list_cards(player_id) do
+    from(card in Card,
+      join: model in assoc(card, :card_model),
+      join: product in assoc(model, :product),
+      where: card.player_id == ^player_id,
+      order_by: [desc: product.id, asc: model.number],
+      select: model
+    )
     |> Repo.all()
   end
 
@@ -39,7 +45,7 @@ defmodule CardDimension.Mtg do
             raw_cards
             |> Enum.map(fn raw_card ->
               CardModel.changeset_from_api(set, raw_card)
-              |> Repo.insert()
+              |> Repo.insert!()
             end)
 
           {:ok, {set, cards}}

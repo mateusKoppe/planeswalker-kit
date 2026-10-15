@@ -64,7 +64,7 @@ defmodule CardDimension.Mtg.CardModel do
       :toughness,
       :frame,
       :colors,
-      :colors_identity,
+      :color_identity,
       :keywords,
       :product_id
     ])
@@ -82,11 +82,11 @@ defmodule CardDimension.Mtg.CardModel do
 
   def changeset_from_api(set, raw_card) do
     changeset(%CardModel{}, %{
-      set_code: set.code <> "-" <> raw_card["collector_number"],
+      set_code: String.upcase(set.code) <> "-" <> String.pad_leading(raw_card["collector_number"], 3, "0"),
       number: raw_card["collector_number"],
       name: raw_card["name"],
       type_line: raw_card["type_line"],
-      keywords: JSON.encode!(raw_card["keywords"]),
+      keywords: raw_card["keywords"],
       image_url: raw_card["image_uris"]["png"],
       mana_cost: raw_card["mana_cost"],
       oracle_text: raw_card["oracle_text"],
@@ -96,8 +96,8 @@ defmodule CardDimension.Mtg.CardModel do
       power: raw_card["power"],
       toughness: raw_card["toughness"],
       frame: raw_card["frame"],
-      colors: JSON.encode!(raw_card["colors"]),
-      color_identity: JSON.encode!(raw_card["color_identity"]),
+      colors: raw_card["colors"],
+      color_identity: raw_card["typeline"],
       product_id: set.id
     })
   end

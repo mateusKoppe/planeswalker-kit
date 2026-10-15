@@ -20,6 +20,7 @@
 
 import "../css/app.css"
 import "../css/ygo.css"
+import "../css/mtg.css"
 // Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import "phoenix_html"
 // Establish Phoenix Socket and LiveView configuration.

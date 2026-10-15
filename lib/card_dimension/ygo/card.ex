@@ -40,15 +40,9 @@ defmodule CardDimension.Ygo.Card do
       join: model in assoc(card, :card_model),
       join: product in assoc(model, :product),
       where: card.player_id == ^player_id,
-      order_by: [product.released_at, model.set_code],
+      order_by: [desc: product.released_at, asc: model.set_code],
       select: model
     )
     |> Repo.all()
-
-    # from(yc in YgoCollection,
-    #   join: card in assoc(yc, :ygo_card),
-    #   where: yc.player_id == ^player_id,
-    #   select: card
-    # ) |> Repo.all()
   end
 end
