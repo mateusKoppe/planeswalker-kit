@@ -18,12 +18,26 @@ defmodule CardDimensionWeb.Router do
     plug :accepts, ["json"]
   end
 
+  defp assign_game(conn, game) do
+    conn
+    |> assign(:game, game)
+    |> assign(
+      :game_module,
+      case game do
+        :mtg -> CardDimension.Mtg
+        :ygo -> CardDimension.Ygo
+      end
+    )
+  end
+
   pipeline :ygo_layout do
     plug :put_layout, {CardDimensionWeb.Layouts, "ygo.html"}
+    plug :assign_game, :ygo
   end
 
   pipeline :mtg_layout do
     plug :put_layout, {CardDimensionWeb.Layouts, "mtg.html"}
+    plug :assign_game, :mtg
   end
 
   scope "/", CardDimensionWeb do
@@ -52,18 +66,18 @@ defmodule CardDimensionWeb.Router do
       live "/players/settings/confirm-email/:token", PlayerLive.Settings, :confirm_email
     end
 
-    scope "/ygo", Ygo do
+    scope "/ygo" do
       pipe_through :ygo_layout
 
-      resources "/trades", TradeController
-      get "/cards", CardController, :index
+      resources "/trades", TradeController, except: [:delete]
+      get "/cards", Ygo.CardController, :index
     end
 
-    scope "/mtg", Mtg do
+    scope "/mtg" do
       pipe_through :mtg_layout
 
-      resources "/trades", TradeController
-      get "/cards", CardController, :index
+      resources "/trades", TradeController, except: [:delete]
+      get "/cards", Mtg.CardController, :index
     end
 
     post "/players/update-password", PlayerSessionController, :update_password

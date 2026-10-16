@@ -1,12 +1,12 @@
 <Layouts.app flash={@flash}>
   <.header>
-    Trade {@trade.id}
+    Troca {@trade.id}
     <:subtitle>This is a trade record from your database.</:subtitle>
     <:actions>
-      <.button navigate={~p"/ygo/trades"}>
+      <.button navigate={~p"/#{@game}/trades"}>
         <.icon name="hero-arrow-left" />
       </.button>
-      <.button variant="primary" navigate={~p"/ygo/trades/#{@trade}/edit?return_to=show"}>
+      <.button variant="primary" navigate={~p"/#{@game}/trades/#{@trade}/edit?return_to=show"}>
         <.icon name="hero-pencil-square" /> Edit trade
       </.button>
     </:actions>

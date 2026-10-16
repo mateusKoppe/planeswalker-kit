@@ -1,4 +1,4 @@
-defmodule CardDimensionWeb.Ygo.TradeHTML do
+defmodule CardDimensionWeb.TradeHTML do
   use CardDimensionWeb, :html
 
   embed_templates "trade_html/*"

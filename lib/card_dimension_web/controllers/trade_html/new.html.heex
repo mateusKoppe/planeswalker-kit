@@ -1,8 +1,8 @@
 <Layouts.app flash={@flash}>
   <.header>
-    Edit Trade {@trade.id}
+    New Trade
     <:subtitle>Use this form to manage trade records in your database.</:subtitle>
   </.header>
 
-  <.trade_form changeset={@changeset} action={~p"/ygo/trades/#{@trade}"} return_to={~p"/ygo/trades"} />
+  <.trade_form changeset={@changeset} action={~p"/#{@game}/trades"} return_to={~p"/mtg/trades"} />
 </Layouts.app>
