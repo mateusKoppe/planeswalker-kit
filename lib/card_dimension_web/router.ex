@@ -54,12 +54,15 @@ defmodule CardDimensionWeb.Router do
 
     scope "/ygo", Ygo do
       pipe_through :ygo_layout
+
       resources "/trades", TradeController
       get "/cards", CardController, :index
     end
 
     scope "/mtg", Mtg do
       pipe_through :mtg_layout
+
+      resources "/trades", TradeController
       get "/cards", CardController, :index
     end
 
