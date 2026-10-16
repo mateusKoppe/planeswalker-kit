@@ -6,7 +6,7 @@ defmodule CardDimension.Ygo do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
-  alias CardDimension.Ygo.{Trade, Product, CardModel, Api}
+  alias CardDimension.Ygo.{Trade, Product, CardModel, Api, Card}
 
   @doc """
   Returns the list of trades.
@@ -101,6 +101,11 @@ defmodule CardDimension.Ygo do
   def change_trade(%Trade{} = trade, attrs \\ %{}) do
     Trade.changeset(trade, attrs)
   end
+
+  def list_cards(player_id) do
+    Card.get_collection(player_id)
+  end
+
 
   def save_set(set_name, type) do
     with {:ok, res_info} <- Api.get_sets_info(),

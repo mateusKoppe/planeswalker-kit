@@ -12,7 +12,7 @@
 </style>
 
 <main id="listSetCards">
-  <h1>Cartas do {@current_scope.player.nickname}</h1>
+  <h1>Cartas do {@from_player.nickname}</h1>
 
   <%!-- <div class="progress-bar"> --%>
   <%!--   <div class="bar" style="width: 8%"> <%= ownedPercentage %>% </div> --%>
@@ -20,7 +20,7 @@
 
   <div class="card-list">
     <%= for card <- @cards do %>
-      <img class="card owned" src={"/images/cache/ygo/#{card.ygo_id}.jpg"} loading="lazy" />
+      <img class="card owned" src={card_image_src(card)} loading="lazy" />
     <% end %>
   </div>
 </main>

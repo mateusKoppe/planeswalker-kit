@@ -1,29 +1,36 @@
-<body class="mtg">
+<body class={@game}>
   <header id="main-header">
-    <img width="350" src="/images/mtg/logo.png" />
+    <img width="350" src={"/images/#{@game}/logo.png"} />
   </header>
 
   <div class="container">
     <div class="menu-group">
       <ul class="menu">
         <li>
-          <.link href={~p"/mtg/cards"}>Cartas</.link>
+          <.link href={~p"/#{@game}/cards"}>Cartas</.link>
         </li>
         <li>
-          <.link href={~p"/mtg/trades"}>Trocas</.link>
+          <.link href={~p"/#{@game}/trades"}>Trocas</.link>
         </li>
-        <%!-- <li> --%>
-        <%!--   <.link href={~p"/ygo/players"}>Jogadores</.link> --%>
-        <%!-- </li> --%>
+        <li>
+          <.link href={~p"/#{@game}/players"}>Jogadores</.link>
+        </li>
       </ul>
       <ul class="menu">
         <%= if @current_scope do %>
           <li>
             {@current_scope.player.nickname}
           </li>
-          <li>
-            <.link href={~p"/ygo/cards"}>Ygo</.link>
-          </li>
+          <%= case @game do %>
+            <% :mtg -> %>
+              <li>
+                <.link href={~p"/ygo/cards"}>Ygo</.link>
+              </li>
+            <% :ygo -> %>
+              <li>
+                <.link href={~p"/mtg/cards"}>Mtg</.link>
+              </li>
+          <% end %>
           <li>
             <.link href={~p"/players/settings"}>Settings</.link>
           </li>

@@ -3,7 +3,6 @@ defmodule CardDimensionWeb.TradeController do
 
   def index(conn, _params) do
     game = conn.assigns.game_module
-    IO.inspect(conn.assigns)
     trade_module = Module.concat(game, Trade)
 
     trades =
@@ -17,8 +16,6 @@ defmodule CardDimensionWeb.TradeController do
               end)
         }
       end)
-
-    put_view(conn, html: MyAppWeb.UserHTML, json: MyAppWeb.UserJSON)
 
     conn
     |> render(:index, trades: trades)

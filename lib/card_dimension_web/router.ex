@@ -31,12 +31,12 @@ defmodule CardDimensionWeb.Router do
   end
 
   pipeline :ygo_layout do
-    plug :put_layout, {CardDimensionWeb.Layouts, "ygo.html"}
+    plug :put_layout, {CardDimensionWeb.Layouts, "player.html"}
     plug :assign_game, :ygo
   end
 
   pipeline :mtg_layout do
-    plug :put_layout, {CardDimensionWeb.Layouts, "mtg.html"}
+    plug :put_layout, {CardDimensionWeb.Layouts, "player.html"}
     plug :assign_game, :mtg
   end
 
@@ -70,14 +70,18 @@ defmodule CardDimensionWeb.Router do
       pipe_through :ygo_layout
 
       resources "/trades", TradeController, except: [:delete]
-      get "/cards", Ygo.CardController, :index
+      get "/players", PlayerController, :index
+      get "/players/:player", PlayerController, :show
+      get "/cards", CardController, :index
     end
 
     scope "/mtg" do
       pipe_through :mtg_layout
 
       resources "/trades", TradeController, except: [:delete]
-      get "/cards", Mtg.CardController, :index
+      get "/players", PlayerController, :index
+      get "/players/:player", PlayerController, :show
+      get "/cards", CardController, :index
     end
 
     post "/players/update-password", PlayerSessionController, :update_password

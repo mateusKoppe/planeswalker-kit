@@ -1,0 +1,14 @@
+<Layouts.app flash={@flash}>
+  <.header>
+    Jogadores
+  </.header>
+
+  <.table id="player" rows={@players} row_click={&JS.navigate(~p"/#{@game}/players/#{&1}")}>
+    <:col :let={trade} label="Description">{trade.nickname}</:col>
+    <:action :let={trade}>
+      <div class="sr-only">
+        <.link navigate={~p"/#{@game}/players/#{trade}"}>Show</.link>
+      </div>
+    </:action>
+  </.table>
+</Layouts.app>

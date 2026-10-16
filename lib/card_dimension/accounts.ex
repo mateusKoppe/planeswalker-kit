@@ -26,6 +26,11 @@ defmodule CardDimension.Accounts do
     Repo.get_by(Player, email: email)
   end
 
+
+  def list_players() do
+    Repo.all(Player)
+  end
+
   @doc """
   Gets a player by email and password.
 
