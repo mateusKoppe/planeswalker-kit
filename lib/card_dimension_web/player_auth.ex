@@ -260,7 +260,7 @@ defmodule CardDimensionWeb.PlayerAuth do
   @doc "Returns the path to redirect to after log in."
   # the player was already logged in, redirect to settings
   def signed_in_path(%Plug.Conn{assigns: %{current_scope: %Scope{player: %Accounts.Player{}}}}) do
-    ~p"/players/settings"
+    ~p"/ygo/cards"
   end
 
   def signed_in_path(_), do: ~p"/"

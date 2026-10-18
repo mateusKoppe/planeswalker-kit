@@ -1,13 +1,5 @@
 <style>
 #listSetCards {
-  .not-owned {
-    opacity: 0.7;
-    filter: saturate(10%);
-  }
-
-  .card-list {
-    text-align: center;
-  }
 }
 </style>
 
@@ -19,8 +11,11 @@
   <%!-- </div> --%>
 
   <div class="card-list">
-    <%= for card <- @cards do %>
-      <img class="card owned" src={card_image_src(card)} loading="lazy" />
+    <%= for {card, amount} <- @cards do %>
+      <figure class="card">
+        <img  src={card_image_src(card)} loading="lazy" />
+        <span class="amount">{amount}</span>
+      </figure>
     <% end %>
   </div>
 </main>

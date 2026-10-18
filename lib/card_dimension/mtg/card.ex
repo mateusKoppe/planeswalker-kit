@@ -41,7 +41,8 @@ defmodule CardDimension.Mtg.Card do
       join: product in assoc(model, :product),
       where: card.player_id == ^player_id,
       order_by: [product.released_at, model.set_code],
-      select: model
+      group_by: [model.id],
+      select: {model, count(card.id)}
     )
     |> Repo.all()
   end

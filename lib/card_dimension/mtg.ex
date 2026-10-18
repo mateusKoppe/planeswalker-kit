@@ -102,14 +102,7 @@ defmodule CardDimension.Mtg do
   end
 
   def list_cards(player_id) do
-    from(card in Card,
-      join: model in assoc(card, :card_model),
-      join: product in assoc(model, :product),
-      where: card.player_id == ^player_id,
-      order_by: [desc: product.id, asc: model.number],
-      select: model
-    )
-    |> Repo.all()
+    Card.get_collection(player_id)
   end
 
   def update_card(%Card{} = card, attrs) do

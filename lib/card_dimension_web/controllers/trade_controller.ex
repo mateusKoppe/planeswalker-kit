@@ -21,7 +21,6 @@ defmodule CardDimensionWeb.TradeController do
     |> render(:index, trades: trades)
   end
 
-
   def create(conn, %{"trade" => trade_params}) do
     game = conn.assigns.game_module
     case game.create_trade(trade_params) do
@@ -61,15 +60,5 @@ defmodule CardDimensionWeb.TradeController do
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :edit, trade: trade, changeset: changeset)
     end
-  end
-
-  def delete(conn, %{"id" => id}) do
-    game = conn.assigns.game_module
-    trade = game.get_trade!(id)
-    {:ok, _trade} = Mtg.delete_trade(trade)
-
-    conn
-    |> put_flash(:info, "Trade deleted successfully.")
-    |> redirect(to: ~p"/mtg/trades")
   end
 end

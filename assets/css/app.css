@@ -12,3 +12,46 @@ body {
   border: 2px solid 1px;
   border-radius: 2px;
 }
+
+.card-list {
+  text-align: center;
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.card {
+  margin: 0;
+  position: relative;
+
+  img {
+    width: 100%;
+  }
+
+  .amount {
+    position: absolute;
+    background-color: rgba(255, 255, 255, 0.7);
+    border: 2px solid #000000b0;
+    padding: 1px 5px;
+  }
+
+  &.not-owned {
+    opacity: 0.85;
+    filter: saturate(40%) grayscale(30%);
+  }
+}
+
+.ygo {
+  .card .amount {
+    right: 25px;
+    bottom: 95px;
+  }
+}
+
+.mtg {
+  .card .amount {
+    right: 20px;
+    bottom: 138px;
+    border-radius: 5px;
+  }
+}

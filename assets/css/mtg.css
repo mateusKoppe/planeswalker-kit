@@ -4,7 +4,6 @@
   background-size: cover;
   background-position: center;
   font-weight: 600;
-  font-family: "Matrix Book";
   font-size: 21px;
 
   #main-header {
@@ -75,20 +74,4 @@
     }
   }
 
-  .card-list {
-    display: grid;
-    gap: 3px;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-
-  .card {
-    width: 100%;
-    transition: .5s all ease;
-
-    &.not-owned {
-      opacity: 0.85;
-      filter: saturate(40%) grayscale(30%);
-    }
-
-  }
 }
