@@ -1,0 +1,111 @@
+<style>
+  #card-info {
+    margin-top: 30px;
+
+    h1{
+      margin: 0;
+    }
+
+    .info-container {
+      display: grid;
+      grid-template-columns: 330px auto;
+      gap: 10px;
+    }
+
+    .card-image-box {
+      figure {
+        margin: 0;
+      }
+      img {
+        width: 100%;
+      }
+    }
+
+    .info-box {
+      background-color: rgba(255, 255, 255, 0.5);
+      border: 3px solid #333;
+      border-radius: 10px;
+      padding: 15px;
+      margin-top: 10px;
+    }
+  }
+
+  .mtg {
+    h1 {
+      background-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .info-box {
+      background-color: rgba(255, 255, 255, 0.5);
+    }
+  }
+</style>
+
+<main id="card-info">
+  <div class="info-container">
+    <div class="card-image-box">
+      <figure>
+        <img src={card_image_src(@card)} loading="lazy" />
+      </figure>
+    </div>
+
+    <div>
+      <div>
+        <h1>{@card.name}</h1>
+      </div>
+      <div class="info-box">
+        <%= case @card do %>
+          <% %CardDimension.Mtg.CardModel{} -> %>
+            <div>
+              <%= if (@card.type_line) do %>
+                {@card.type_line || @card.typeline}
+              <% end %>
+            </div>
+            <hr />
+            <div>
+              <p>
+                {@card.oracle_text || @card.description}
+              </p>
+              <%= if (@card.flavor_text) do %>
+                <i>{@card.flavor_text}</i>
+              <% end %>
+            </div>
+            <%= if (@card.power) do %>
+              <hr />
+              <div>
+                {@card.power} / {@card.toughness}
+              </div>
+            <% end %>
+          <% %CardDimension.Ygo.CardModel{} -> %>
+            <div>
+              <%= if (@card.typeline) do %>
+                {Enum.join(@card.typeline, "/")}
+              <% end %>
+              <hr />
+              <div>
+                <p>
+                  {@card.description}
+                </p>
+              </div>
+              <%= if (@card.atk) do %>
+                <hr />
+                <div>
+                  ATK/{@card.atk} DEF/{@card.def}
+                </div>
+              <% end %>
+            </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <h2>Cópias</h2>
+  <%= for card <- @card.cards do %>
+    <div>
+      {card.id} Adicionada em: {@card.inserted_at}
+      <%= for trade <- card.trades do %>
+        {trade.description}
+      <% end %>
+    </div>
+  <% end %>
+</main>

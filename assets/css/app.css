@@ -44,14 +44,14 @@ body {
 .ygo {
   .card .amount {
     right: 25px;
-    bottom: 95px;
+    top: 181px;
   }
 }
 
 .mtg {
   .card .amount {
     right: 20px;
-    bottom: 138px;
+    top: 124px;
     border-radius: 5px;
   }
 }

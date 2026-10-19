@@ -14,4 +14,11 @@ defmodule CardDimensionWeb.CardController do
       from_player: player
     )
   end
+
+  def show(conn, %{"card_id" => card_id, "player" => player_id} = _params) do
+    game_module = conn.assigns.game_module
+    card = game_module.list_player_card_copies(player_id, card_id)
+    IO.inspect(card)
+    render(conn, :show, card: card)
+  end
 end

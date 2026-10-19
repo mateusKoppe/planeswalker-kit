@@ -1,28 +1,9 @@
 defmodule CardDimension.Mtg.CardModel do
   use Ecto.Schema
-  alias CardDimension.Mtg.{Api, Product, CardModel}
+  alias CardDimension.Mtg.{Api, Product, CardModel, Card}
   import Ecto.Changeset
 
-  @derive {Jason.Encoder,
-           only: [
-             :id,
-             :name,
-             :set_code,
-             :number,
-             :type_line,
-             :image_url,
-             :mana_cost,
-             :oracle_text,
-             :flavor_text,
-             :rarity,
-             :artist,
-             :power,
-             :toughness,
-             :frame,
-             :colors,
-             :color_identity,
-             :keywords
-           ]}
+  @derive {Jason.Encoder, except: [:__meta__, :cards, :product]}
   schema "mtg_card_models" do
     field :name
     field :set_code
@@ -43,6 +24,7 @@ defmodule CardDimension.Mtg.CardModel do
     field :keywords, {:array, :string}, default: []
 
     belongs_to :product, Product
+    has_many :cards, Card
 
     timestamps()
   end
@@ -82,7 +64,8 @@ defmodule CardDimension.Mtg.CardModel do
 
   def changeset_from_api(set, raw_card) do
     changeset(%CardModel{}, %{
-      set_code: String.upcase(set.code) <> "-" <> String.pad_leading(raw_card["collector_number"], 3, "0"),
+      set_code:
+        String.upcase(set.code) <> "-" <> String.pad_leading(raw_card["collector_number"], 3, "0"),
       number: raw_card["collector_number"],
       name: raw_card["name"],
       type_line: raw_card["type_line"],

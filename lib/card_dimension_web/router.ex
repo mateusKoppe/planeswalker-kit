@@ -72,6 +72,7 @@ defmodule CardDimensionWeb.Router do
       resources "/trades", TradeController, except: [:delete]
       get "/players", PlayerController, :index
       get "/players/:player", PlayerController, :show
+      get "/players/:player/cards/:card_id", CardController, :show
       get "/cards", CardController, :index
     end
 
@@ -81,6 +82,7 @@ defmodule CardDimensionWeb.Router do
       resources "/trades", TradeController, except: [:delete]
       get "/players", PlayerController, :index
       get "/players/:player", PlayerController, :show
+      get "/players/:player/cards/:card_id", CardController, :show
       get "/cards", CardController, :index
     end
 

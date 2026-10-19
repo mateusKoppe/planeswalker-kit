@@ -3,10 +3,10 @@ defmodule CardDimension.Mtg.Card do
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Mtg.{CardModel, Card}
+  alias CardDimension.Mtg.{CardModel, Card, Trade, TradeCard}
   alias CardDimension.Account.Player
 
-  @derive {Jason.Encoder, only: [:id, :card_model, :player]}
+  @derive {Jason.Encoder, only: [:id, :printed_at, :recycled_at, :card_model, :inserted_at ]}
   @primary_key {:id, :string, autogenerate: false}
   schema "mtg_cards" do
     field :printed_at, :date
@@ -14,6 +14,7 @@ defmodule CardDimension.Mtg.Card do
 
     belongs_to :card_model, CardModel
     belongs_to :player, Player
+    many_to_many :trades, Trade, join_through: TradeCard
 
     timestamps()
   end
