@@ -48,7 +48,7 @@ defmodule CardDimension.Mtg.Trade do
     from(trade in Trade,
       preload: [:cards],
       where:
-        trade.status == "open" and
+        (trade.status == "open" or trade.status == "draft") and
           trade.player_creator_id == ^player_from_id and
           trade.player_target_id == ^player_to_id
     )

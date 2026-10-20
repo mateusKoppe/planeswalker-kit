@@ -61,7 +61,7 @@
             </div>
             <hr />
             <div>
-              <p>
+              <p :if={@card.description}>
                 {@card.description}
               </p>
               <%= if (@card.flavor_text) do %>
@@ -81,9 +81,12 @@
               <% end %>
               <hr />
               <div>
-                <p>
+                <p :if={@card.description}>
                   {@card.description}
                 </p>
+                <%= if (@card.flavor_text) do %>
+                  <i>{@card.flavor_text}</i>
+                <% end %>
               </div>
               <%= if (@card.atk) do %>
                 <hr />
@@ -102,6 +105,11 @@
     <form action={"/#{@game}/trades"} method="post">
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
       <input
+        type="hidden"
+        name="redirect_to"
+        value={"/#{@game}/players/#{@player.id}/cards/#{@card.id}"}
+      />
+      <input
         type="text"
         name="trade[description]"
         value={"Troca #{@player.nickname} <> #{@current_scope.player.nickname}"}
@@ -118,7 +126,7 @@
 
   <h2>Cópias</h2>
   <%= for card <- @card.cards do %>
-    <div>
+    <div class="info-box">
       {card.id} Adicionada em: {@card.inserted_at}
       <%= for trade <- card.trades do %>
         {trade.description}

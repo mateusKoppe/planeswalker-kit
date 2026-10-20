@@ -21,7 +21,7 @@ defmodule CardDimensionWeb.TradeController do
     |> render(:index, trades: trades)
   end
 
-  def create(conn, %{"trade" => trade_params}) do
+  def create(conn, %{"trade" => trade_params} = params) do
     player_creator = conn.assigns.current_scope.player
     game = conn.assigns.game
     game_module = conn.assigns.game_module
@@ -33,10 +33,12 @@ defmodule CardDimensionWeb.TradeController do
         "player_last_change_id" => player_creator.id
       })
 
+    redirect_to = fn trade -> Map.get(params, "redirect_to", "/#{game}/trades/#{trade.id}") end
     case game_module.create_trade(trade) do
       {:ok, trade} ->
+        IO.inspect(trade)
         conn
-        |> redirect(to: ~p"/#{game}/trades/#{trade.id}")
+        |> redirect(to: redirect_to.(trade))
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :new, changeset: changeset)
