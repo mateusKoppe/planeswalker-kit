@@ -3,7 +3,7 @@ defmodule CardDimension.Ygo.Card do
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Ygo.{CardModel, Card, TradeCards, Trade}
+  alias CardDimension.Ygo.{CardModel, Card, TradeCard, Trade}
   alias CardDimension.Account.Player
 
   @derive {Jason.Encoder, only: [:id, :card_model, :player]}
@@ -14,7 +14,7 @@ defmodule CardDimension.Ygo.Card do
 
     belongs_to :card_model, CardModel
     belongs_to :player, Player
-    many_to_many :trades, Trade, join_through: TradeCards
+    many_to_many :trades, Trade, join_through: TradeCard
 
     timestamps()
   end

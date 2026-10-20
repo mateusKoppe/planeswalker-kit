@@ -1,7 +1,6 @@
 <Layouts.app flash={@flash}>
   <.header>
-    Troca {@trade.id}
-    <:subtitle>This is a trade record from your database.</:subtitle>
+    {@trade.description}
     <:actions>
       <.button navigate={~p"/#{@game}/trades"}>
         <.icon name="hero-arrow-left" />
@@ -12,7 +11,11 @@
     </:actions>
   </.header>
 
-  <.list>
-    <:item title="Description">{@trade.description}</:item>
-  </.list>
+  <p>({@trade.status})</p>
+
+  <ul>
+    <li :for={card <- @trade.cards} :key={card.id}>
+      {card.card_model.name}
+    </li>
+  </ul>
 </Layouts.app>

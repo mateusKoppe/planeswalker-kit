@@ -99,6 +99,25 @@
     </div>
   </div>
 
+  <div :if={is_nil(@trade)} class="info-box">
+    Nenhuma troca aberta com {@player.nickname}.
+    <form action={"/#{@game}/trades"} method="post">
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <input
+        type="text"
+        name="trade[description]"
+        value={"Troca #{@player.nickname} <> #{@current_scope.player.nickname}"}
+      />
+      <input type="hidden" name="trade[player_target_id]" value={@player.id} />
+      <button type="submit">Abrir uma troca</button>
+    </form>
+  </div>
+
+  <div :if={@trade} class="info-box">
+    Troca rolando com {@player.nickname}:
+    <a href={"/#{@game}/trades/#{@trade.id}"}>{@trade.description}</a>
+  </div>
+
   <h2>Cópias</h2>
   <%= for card <- @card.cards do %>
     <div>
@@ -106,6 +125,31 @@
       <%= for trade <- card.trades do %>
         {trade.description}
       <% end %>
+
+      <div :if={@trade}>
+        <%= if (Enum.any?(@trade.cards, & &1.id == card.id)) do %>
+          <form action={"/#{@game}/trades/#{@trade.id}/cards/#{card.id}"} method="post">
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="_method" value="delete" />
+            <input
+              type="hidden"
+              name="redirect_to"
+              value={"/#{@game}/players/#{@player.id}/cards/#{@card.id}"}
+            /> Remover da troca <button type="submit">-</button>
+          </form>
+        <% else %>
+          <form action={"/#{@game}/trades/#{@trade.id}/cards"} method="post">
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="card" value={card.id} />
+            <input type="hidden" name="_method" value="put" />
+            <input
+              type="hidden"
+              name="redirect_to"
+              value={"/#{@game}/players/#{@player.id}/cards/#{@card.id}"}
+            /> Adicionar na troca <button type="submit">+</button>
+          </form>
+        <% end %>
+      </div>
     </div>
   <% end %>
 </main>

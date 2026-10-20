@@ -30,7 +30,6 @@ defmodule CardDimension.Accounts.Player do
     |> cast(attrs, [:email, :nickname])
     |> validate_email(opts)
 
-    IO.inspect(response)
     response
   end
 

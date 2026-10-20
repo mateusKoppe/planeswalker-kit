@@ -22,18 +22,28 @@ defmodule CardDimensionWeb.TradeController do
   end
 
   def create(conn, %{"trade" => trade_params}) do
-    game = conn.assigns.game_module
-    case game.create_trade(trade_params) do
+    player_creator = conn.assigns.current_scope.player
+    game = conn.assigns.game
+    game_module = conn.assigns.game_module
+
+    trade =
+      trade_params
+      |> Map.merge(%{
+        "player_creator_id" => player_creator.id,
+        "player_last_change_id" => player_creator.id
+      })
+
+    case game_module.create_trade(trade) do
       {:ok, trade} ->
         conn
-        |> put_flash(:info, "Trade created successfully.")
-        |> redirect(to: ~p"/mtg/trades/#{trade}")
+        |> redirect(to: ~p"/#{game}/trades/#{trade.id}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :new, changeset: changeset)
     end
   end
 
+  # TODO: The cards need a way to confirm its origin, so if the owner changes the history is preserved
   def show(conn, %{"id" => id}) do
     game = conn.assigns.game_module
     trade = game.get_trade!(id)
@@ -60,5 +70,26 @@ defmodule CardDimensionWeb.TradeController do
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :edit, trade: trade, changeset: changeset)
     end
+  end
+
+  def add_card(conn, %{"card" => card_id, "trade" => trade_id} = params) do
+    game = conn.assigns.game
+    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
+    game_module = conn.assigns.game_module
+
+    # TODO: Should I add some kind of feedback here?
+    game_module.add_card_to_trade(trade_id, card_id)
+
+    conn |> redirect(to: redirect_to)
+  end
+
+  def delete_card(conn, %{"card" => card_id, "trade" => trade_id} = params) do
+    game = conn.assigns.game
+    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
+    game_module = conn.assigns.game_module
+
+    game_module.remove_card_from_trade(trade_id, card_id)
+
+    conn |> redirect(to: redirect_to)
   end
 end

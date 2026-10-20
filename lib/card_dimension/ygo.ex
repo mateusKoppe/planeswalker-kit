@@ -6,7 +6,7 @@ defmodule CardDimension.Ygo do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
-  alias CardDimension.Ygo.{Trade, Product, CardModel, Api, Card}
+  alias CardDimension.Ygo.{Trade, TradeCard, Product, CardModel, Api, Card}
 
   @doc """
   Returns the list of trades.
@@ -35,7 +35,11 @@ defmodule CardDimension.Ygo do
       ** (Ecto.NoResultsError)
 
   """
-  def get_trade!(id), do: Repo.get!(Trade, id)
+  def get_trade!(id), do: Repo.get!(from(Trade, preload: [cards: [:card_model]]), id)
+
+  def get_open_trade(from: from_player_id, to: to_player_id) do
+    Trade.get_open_trade_from(from: from_player_id, to: to_player_id)
+  end
 
   @doc """
   Creates a trade.
@@ -100,6 +104,21 @@ defmodule CardDimension.Ygo do
   """
   def change_trade(%Trade{} = trade, attrs \\ %{}) do
     Trade.changeset(trade, attrs)
+  end
+
+  def get_card!(id), do: Repo.get!(Card, id)
+
+  def add_card_to_trade(trade_id, card_id) do
+    # TODO: Do not create duplicates (Can use compose primary key as well)
+    TradeCard.changeset(%TradeCard{}, %{trade_id: trade_id, card_id: card_id})
+    |> Repo.insert()
+  end
+
+  def remove_card_from_trade(trade_id, card_id) do
+    from(tc in TradeCard,
+      where: tc.trade_id == ^trade_id and tc.card_id == ^card_id
+    )
+    |> Repo.delete_all()
   end
 
   def list_cards(player_id) do

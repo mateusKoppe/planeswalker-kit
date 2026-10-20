@@ -18,7 +18,7 @@ defmodule CardDimensionWeb.Router do
     plug :accepts, ["json"]
   end
 
-  defp assign_game(conn, game) do
+  def assign_game(conn, game) do
     conn
     |> assign(:game, game)
     |> assign(
@@ -70,6 +70,8 @@ defmodule CardDimensionWeb.Router do
       pipe_through :ygo_layout
 
       resources "/trades", TradeController, except: [:delete]
+      put "/trades/:trade/cards", TradeController, :add_card
+      delete "/trades/:trade/cards/:card", TradeController, :delete_card
       get "/players", PlayerController, :index
       get "/players/:player", PlayerController, :show
       get "/players/:player/cards/:card_id", CardController, :show
@@ -80,6 +82,8 @@ defmodule CardDimensionWeb.Router do
       pipe_through :mtg_layout
 
       resources "/trades", TradeController, except: [:delete]
+      put "/trades/:trade/cards", TradeController, :add_card
+      delete "/trades/:trade/cards/:card", TradeController, :delete_card
       get "/players", PlayerController, :index
       get "/players/:player", PlayerController, :show
       get "/players/:player/cards/:card_id", CardController, :show
