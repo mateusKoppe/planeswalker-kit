@@ -55,3 +55,17 @@ body {
     border-radius: 5px;
   }
 }
+
+
+.resource-table {
+  background-color: rgb(220, 187, 118, 0.8);;
+  width: 100%;
+
+  td {
+    padding: 3px 6px;
+  }
+
+  tr:nth-child(odd) {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+}

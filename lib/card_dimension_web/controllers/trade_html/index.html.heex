@@ -1,25 +1,22 @@
 <Layouts.app flash={@flash}>
   <.header>
-    Listing Trades
-    <:actions>
-      <.button href={~p"/#{@game}/trades/new"}>
-        <.icon name="hero-plus" /> Nova Troca
-      </.button>
-    </:actions>
+    Trocas
   </.header>
 
-  <.table id="trades" rows={@trades} row_click={&JS.navigate(~p"/#{@game}/trades/#{&1}")}>
-    <:col :let={trade} label="Description">{trade.description}</:col>
-    <:action :let={trade}>
-      <div class="sr-only">
-        <.link navigate={~p"/#{@game}/trades/#{trade}"}>Show</.link>
-      </div>
-      <.link navigate={~p"/#{@game}/trades/#{trade}/edit"}>Edit</.link>
-    </:action>
-    <:action :let={trade}>
-      <.link href={~p"/#{@game}/trades/#{trade}"} method="delete" data-confirm="Are you sure?">
-        Delete
-      </.link>
-    </:action>
-  </.table>
+  <table class="resource-table">
+    <tr>
+      <th>Descrição</th>
+      <th>Jogadores</th>
+      <th>Status</th>
+      <th>Data</th>
+      <th>Actions</th>
+    </tr>
+    <tr :for={trade <- @trades}>
+      <td>{trade.description}</td>
+      <td>{trade.player_creator.nickname}, {trade.player_target.nickname}</td>
+      <td>{trade.status}</td>
+      <td>{trade.updated_at}</td>
+      <td><a href={"/#{@game}/trades/#{trade.id}"}>Abrir</a></td>
+    </tr>
+  </table>
 </Layouts.app>

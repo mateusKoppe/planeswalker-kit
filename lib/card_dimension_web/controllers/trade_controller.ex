@@ -5,17 +5,7 @@ defmodule CardDimensionWeb.TradeController do
     game = conn.assigns.game_module
     trade_module = Module.concat(game, Trade)
 
-    trades =
-      trade_module.get_trades()
-      |> Enum.map(fn trade ->
-        %{
-          trade
-          | cards:
-              Enum.map(trade.cards, fn card ->
-                %{id: card.id, model: card.card_model}
-              end)
-        }
-      end)
+    trades = trade_module.get_trades()
 
     conn
     |> render(:index, trades: trades)
@@ -34,9 +24,11 @@ defmodule CardDimensionWeb.TradeController do
       })
 
     redirect_to = fn trade -> Map.get(params, "redirect_to", "/#{game}/trades/#{trade.id}") end
+
     case game_module.create_trade(trade) do
       {:ok, trade} ->
         IO.inspect(trade)
+
         conn
         |> redirect(to: redirect_to.(trade))
 

@@ -39,7 +39,8 @@ defmodule CardDimension.Ygo.Trade do
 
   def get_trades() do
     from(Trade,
-      preload: [:player_creator, :player_target, :player_last_change, cards: :card_model]
+      preload: [:player_creator, :player_target, :player_last_change, cards: :card_model],
+      order_by: [desc: :updated_at]
     )
     |> Repo.all()
   end
