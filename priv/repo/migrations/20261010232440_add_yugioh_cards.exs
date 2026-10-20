@@ -14,12 +14,13 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
 
     create unique_index(:ygo_products, :code)
 
+    @primary_key {:id, :string, autogenerate: false}
     create table(:ygo_card_models) do
       add :ygo_id, :integer, null: false
       add :name, :string, null: false
       add :product_id, references(:ygo_products, on_delete: :delete_all), null: false
-      add :set_code, :string, null: false
-      add :description, :text, null: false
+      add :description, :text, default: ""
+      add :flavor_text, :text, default: ""
       add :image_url, :text, null: false
       add :typeline, :map, default: "[]"
       add :type, :string, null: false
@@ -33,12 +34,13 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
       timestamps()
     end
 
-    create unique_index(:ygo_card_models, :set_code)
-
-    create table(:ygo_cards, primary_key: false) do
-      add :id, :string, primary_key: true
+    @primary_key {:id, :string, autogenerate: false}
+    create table(:ygo_cards) do
       add :player_id, references(:players, on_delete: :delete_all), null: false
-      add :card_model_id, references(:ygo_card_models, on_delete: :delete_all), null: false
+
+      add :card_model_id, references(:ygo_card_models, type: :string, on_delete: :delete_all),
+        null: false
+
       add :printed_at, :date, null: true
       add :recycled_at, :date, null: true
 

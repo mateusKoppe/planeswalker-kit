@@ -13,15 +13,14 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       timestamps()
     end
 
+    @primary_key {:id, :string, autogenerate: false}
     create table(:mtg_card_models) do
       add :name, :string, null: false
       add :product_id, references(:mtg_products, on_delete: :delete_all), null: false
-      add :set_code, :string, null: true
-      add :number, :integer, null: false
-      add :type_line, :string, null: false
+      add :typeline, :string, null: false
       add :image_url, :text, null: false
       add :mana_cost, :string, default: ""
-      add :oracle_text, :text, default: ""
+      add :description, :text, default: ""
       add :flavor_text, :text, null: true
       add :rarity, :integer, null: false
       add :artist, :string, null: true
@@ -34,7 +33,5 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
 
       timestamps()
     end
-
-    create unique_index(:mtg_card_models, [:product_id, :number])
   end
 end

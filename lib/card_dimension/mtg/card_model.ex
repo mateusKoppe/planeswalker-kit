@@ -4,14 +4,13 @@ defmodule CardDimension.Mtg.CardModel do
   import Ecto.Changeset
 
   @derive {Jason.Encoder, except: [:__meta__, :cards, :product]}
+  @primary_key {:id, :string, autogenerate: false}
   schema "mtg_card_models" do
     field :name
-    field :set_code
-    field :number, :integer
-    field :type_line
+    field :typeline
     field :image_url
     field :mana_cost
-    field :oracle_text
+    field :description
     field :flavor_text
     ## Shoule be a enum 
     field :rarity, Ecto.Enum, values: [common: 1, uncommon: 2, rare: 3, mythic: 4, special: 5]
@@ -32,13 +31,12 @@ defmodule CardDimension.Mtg.CardModel do
   def changeset(card, params \\ %{}) do
     card
     |> cast(params, [
-      :set_code,
-      :number,
+      :id,
       :name,
-      :type_line,
+      :typeline,
       :image_url,
       :mana_cost,
-      :oracle_text,
+      :description,
       :flavor_text,
       :rarity,
       :artist,
@@ -51,28 +49,24 @@ defmodule CardDimension.Mtg.CardModel do
       :product_id
     ])
     |> validate_required([
-      :set_code,
-      :number,
+      :id,
       :name,
-      :type_line,
+      :typeline,
       :image_url,
       :product_id
     ])
-    # TODO: Fix this
-    |> unique_constraint([:set, :number])
   end
 
   def changeset_from_api(set, raw_card) do
     changeset(%CardModel{}, %{
-      set_code:
+      id:
         String.upcase(set.code) <> "-" <> String.pad_leading(raw_card["collector_number"], 3, "0"),
-      number: raw_card["collector_number"],
       name: raw_card["name"],
-      type_line: raw_card["type_line"],
+      typeline: raw_card["type_line"],
       keywords: raw_card["keywords"],
       image_url: raw_card["image_uris"]["png"],
       mana_cost: raw_card["mana_cost"],
-      oracle_text: raw_card["oracle_text"],
+      description: raw_card["oracle_text"],
       flavor_text: raw_card["flavor_text"],
       rarity: raw_card["rarity"],
       artist: raw_card["artist"],
@@ -90,7 +84,7 @@ defmodule CardDimension.Mtg.CardModel do
     image_dir = Path.join([cache_dir, "mtg"])
     File.mkdir_p(image_dir)
 
-    image_path = Path.join([image_dir, card.set_code <> ".png"])
+    image_path = Path.join([image_dir, card.id <> ".png"])
 
     if File.exists?(image_path) do
       {:ok, was_cached?: true}

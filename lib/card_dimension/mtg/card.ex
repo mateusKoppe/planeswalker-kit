@@ -12,7 +12,7 @@ defmodule CardDimension.Mtg.Card do
     field :printed_at, :date
     field :recycled_at, :date
 
-    belongs_to :card_model, CardModel
+    belongs_to :card_model, CardModel, type: :string
     belongs_to :player, Player
     many_to_many :trades, Trade, join_through: TradeCard
 
@@ -41,7 +41,7 @@ defmodule CardDimension.Mtg.Card do
       join: model in assoc(card, :card_model),
       join: product in assoc(model, :product),
       where: card.player_id == ^player_id,
-      order_by: [product.released_at, model.set_code],
+      order_by: [product.released_at, model.id],
       group_by: [model.id],
       select: {model, count(card.id)}
     )

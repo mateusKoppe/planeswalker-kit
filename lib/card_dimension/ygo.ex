@@ -152,7 +152,7 @@ defmodule CardDimension.Ygo do
             |> Enum.map(fn raw_card ->
               change_set = CardModel.changeset_from_api(raw_card, set)
               ## Some sets have invalid set-codes, like Europe Magic Ruler
-              if Map.has_key?(change_set.changes, :set_code), do: Repo.insert!(change_set)
+              if Map.has_key?(change_set.changes, :id), do: Repo.insert!(change_set)
             end)
 
           {:ok, {set, cards}}

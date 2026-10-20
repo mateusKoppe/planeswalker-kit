@@ -9,7 +9,6 @@ defmodule CardDimension.Ygo.CardModel do
            only: [
              :id,
              :name,
-             :set_code,
              :description,
              :image_url,
              :type,
@@ -20,11 +19,12 @@ defmodule CardDimension.Ygo.CardModel do
              :level,
              :attribute
            ]}
+  @primary_key {:id, :string, autogenerate: false}
   schema "ygo_card_models" do
     field :ygo_id, :integer
     field :name
-    field :set_code
     field :description
+    field :flavor_text
     field :image_url
     field :typeline, {:array, :string}, default: []
     field :type
@@ -44,11 +44,11 @@ defmodule CardDimension.Ygo.CardModel do
   def changeset(card, params \\ %{}) do
     card
     |> cast(params, [
+      :id,
       :ygo_id,
       :name,
-      :set_code,
-      :set_code,
       :description,
+      :flavor_text,
       :image_url,
       :typeline,
       :type,
@@ -61,17 +61,15 @@ defmodule CardDimension.Ygo.CardModel do
       :product_id
     ])
     |> validate_required([
+      :id,
       :ygo_id,
       :name,
-      :set_code,
-      :description,
       :image_url,
       :type,
       :race,
       :frame_type,
       :product_id
     ])
-    |> unique_constraint([:set_code])
   end
 
   def get_cards() do
@@ -91,11 +89,12 @@ defmodule CardDimension.Ygo.CardModel do
         )
 
     changeset(%CardModel{}, %{
+      id: card_set["set_code"],
       ygo_id: card["id"],
       name: card["name"],
       product_id: set.id,
-      set_code: card_set["set_code"],
-      description: card["desc"],
+      description: if(card["frameType"] != "normal", do: card["desc"], else: ""),
+      flavor_text: if(card["frameType"] == "normal", do: card["desc"], else: ""),
       image_url: "https://images.ygoprodeck.com/images/cards/#{card["id"]}.jpg",
       typeline: card["typeline"],
       type: card["type"],

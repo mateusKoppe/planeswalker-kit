@@ -11,6 +11,9 @@ defmodule CardDimension.Accounts.Player do
     field :confirmed_at, :utc_datetime
     field :authenticated_at, :utc_datetime, virtual: true
 
+    has_many :ygo_cards, CardDimension.Ygo.Card
+    has_many :mtg_cards, CardDimension.Mtg.Card
+
     timestamps(type: :utc_datetime)
   end
 
@@ -26,9 +29,10 @@ defmodule CardDimension.Accounts.Player do
       Defaults to `true`.
   """
   def registration_changeset(player, attrs, opts \\ []) do
-    response = player
-    |> cast(attrs, [:email, :nickname])
-    |> validate_email(opts)
+    response =
+      player
+      |> cast(attrs, [:email, :nickname])
+      |> validate_email(opts)
 
     response
   end

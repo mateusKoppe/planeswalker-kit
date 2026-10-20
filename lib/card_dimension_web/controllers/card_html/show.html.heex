@@ -57,14 +57,12 @@
         <%= case @card do %>
           <% %CardDimension.Mtg.CardModel{} -> %>
             <div>
-              <%= if (@card.type_line) do %>
-                {@card.type_line || @card.typeline}
-              <% end %>
+              {@card.typeline}
             </div>
             <hr />
             <div>
               <p>
-                {@card.oracle_text || @card.description}
+                {@card.description}
               </p>
               <%= if (@card.flavor_text) do %>
                 <i>{@card.flavor_text}</i>
