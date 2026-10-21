@@ -13,16 +13,14 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
       timestamps()
     end
 
-    create table(:ygo_trades_cards, primary_key: false) do
+    create table(:ygo_trades_cards) do
       add :trade_id, references(:ygo_trades, on_delete: :delete_all),
-        null: false,
-        primary_key: true
+        null: false
 
       add :card_id, references(:ygo_cards, type: :string, on_delete: :delete_all),
-        null: false,
-        primary_key: true
+        null: false
 
-      add :from_player, references(:players, on_delete: :delete_all), null: false
+      add :from_player_id, references(:players, on_delete: :delete_all), null: false
 
       timestamps()
     end
@@ -38,16 +36,14 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
       timestamps()
     end
 
-    create table(:mtg_trades_cards, primary_key: false) do
+    create table(:mtg_trades_cards) do
       add :trade_id, references(:mtg_trades, on_delete: :delete_all),
-        null: false,
-        primary_key: true
+        null: false
 
       add :card_id, references(:mtg_cards, type: :string, on_delete: :delete_all),
-        null: false,
-        primary_key: true
+        null: false
 
-      add :from_player, references(:players, on_delete: :delete_all), null: false
+      add :from_player_id, references(:players, on_delete: :delete_all), null: false
 
       timestamps()
     end

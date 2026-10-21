@@ -15,6 +15,7 @@ defmodule CardDimension.Mtg.Trade do
     belongs_to :player_creator, Player
     belongs_to :player_target, Player
     belongs_to :player_last_change, Player
+    has_many :trade_cards, TradeCard
     many_to_many :cards, Card, join_through: TradeCard
 
     timestamps()

@@ -1,6 +1,7 @@
 defmodule CardDimensionWeb.TradeHTML do
   use CardDimensionWeb, :html
 
+  import CardDimensionWeb.Components.CardComponents
   embed_templates "trade_html/*"
 
   @doc """

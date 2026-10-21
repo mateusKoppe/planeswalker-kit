@@ -41,7 +41,9 @@ defmodule CardDimensionWeb.TradeController do
   def show(conn, %{"id" => id}) do
     game = conn.assigns.game_module
     trade = game.get_trade!(id)
-    render(conn, :show, trade: trade)
+    players_cards = trade.trade_cards
+      |> Enum.group_by(fn card -> card.from_player.nickname end)
+    render(conn, :show, trade: trade, players_cards: players_cards)
   end
 
   def edit(conn, %{"id" => id}) do

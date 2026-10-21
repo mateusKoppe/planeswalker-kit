@@ -1,21 +1,48 @@
+<style>
+  .players-trades {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+    gap: 10px;
+
+    .player-box {
+      background-color: rgba(200, 200, 200, .4);
+      border: 3px solid #333;
+      padding: 10px 5px;
+    }
+  }
+</style>
+
 <Layouts.app flash={@flash}>
   <.header>
     {@trade.description}
-    <:actions>
-      <.button navigate={~p"/#{@game}/trades"}>
-        <.icon name="hero-arrow-left" />
-      </.button>
-      <.button variant="primary" navigate={~p"/#{@game}/trades/#{@trade}/edit?return_to=show"}>
-        <.icon name="hero-pencil-square" /> Edit trade
-      </.button>
-    </:actions>
+    <%!-- <:actions> --%>
+    <%!--   <.button navigate={~p"/#{@game}/trades"}> --%>
+    <%!--     <.icon name="hero-arrow-left" /> --%>
+    <%!--   </.button> --%>
+    <%!--   <.button variant="primary" navigate={~p"/#{@game}/trades/#{@trade}/edit?return_to=show"}> --%>
+    <%!--     <.icon name="hero-pencil-square" /> Edit trade --%>
+    <%!--   </.button> --%>
+    <%!-- </:actions> --%>
   </.header>
 
   <p>({@trade.status})</p>
 
-  <ul>
-    <li :for={card <- @trade.cards} :key={card.id}>
-      {card.card_model.name}
-    </li>
-  </ul>
+  <div class="players-trades">
+    <div class="player-box" :for={{player, trade_cards} <- @players_cards}>
+      <h2>{player}</h2>
+      <a
+        :for={trade_card <- trade_cards}
+        href={"/#{@game}/card/#{trade_card.card.card_model.id}"}
+        :key={trade_card.id}
+      >
+        <img
+          width="190"
+          alt={trade_card.card.card_model.name}
+          src={card_image_src(trade_card.card.card_model)}
+          loading="lazy"
+        />
+      </a>
+    </div>
+  </div>
 </Layouts.app>

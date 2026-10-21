@@ -35,7 +35,8 @@ defmodule CardDimension.Ygo do
       ** (Ecto.NoResultsError)
 
   """
-  def get_trade!(id), do: Repo.get!(from(Trade, preload: [cards: [:card_model]]), id)
+  def get_trade!(id),
+    do: Repo.get!(from(Trade, preload: [trade_cards: [:from_player, card: [:card_model]]]), id)
 
   def get_open_trade(from: from_player_id, to: to_player_id) do
     Trade.get_open_trade_from(from: from_player_id, to: to_player_id)

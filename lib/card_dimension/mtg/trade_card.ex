@@ -7,6 +7,7 @@ defmodule CardDimension.Mtg.TradeCard do
   schema "mtg_trades_cards" do
     belongs_to :trade, Trade
     belongs_to :card, Card, type: :string
+    belongs_to :from_player, CardDimension.Accounts.Player
 
     timestamps(type: :utc_datetime)
   end
