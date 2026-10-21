@@ -5,6 +5,7 @@ defmodule CardDimension.Mtg do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
+  alias CardDimension.Accounts.Player
   alias CardDimension.Mtg.{Card, CardModel, Product, Api, Trade, TradeCard}
 
   @doc """
@@ -35,7 +36,13 @@ defmodule CardDimension.Mtg do
 
   """
   def get_trade!(id),
-    do: Repo.get!(from(Trade, preload: [trade_cards: [:from_player, card: [:card_model]]]), id)
+    do:
+      Repo.get!(
+        from(Trade,
+          preload: [:player_last_change, trade_cards: [:from_player, card: [:card_model]]]
+        ),
+        id
+      )
 
   def get_open_trade(from: from_player_id, to: to_player_id) do
     Trade.get_open_trade_from(from: from_player_id, to: to_player_id)
@@ -106,17 +113,35 @@ defmodule CardDimension.Mtg do
     Trade.changeset(trade, attrs)
   end
 
-  def add_card_to_trade(trade_id, card_id) do
-    # TODO: Do not create duplicates (Can use compose primary key as well)
-    TradeCard.changeset(%TradeCard{}, %{trade_id: trade_id, card_id: card_id})
+  # TODO: Do not create duplicates (Can use compose primary key as well)
+  def add_card_to_trade(%Trade{} = trade, %Card{} = card, %Player{} = player) do
+    TradeCard.changeset(%TradeCard{}, %{
+      trade_id: trade.id,
+      card_id: card.id,
+      from_player_id: card.player_id
+    })
     |> Repo.insert()
+
+    Repo.update!(
+      Trade.changeset(
+        trade,
+        %{player_last_change_id: player.id, status: "draft"}
+      )
+    )
   end
 
-  def remove_card_from_trade(trade_id, card_id) do
+  def remove_card_from_trade(%Trade{} = trade, %Card{} = card, %Player{} = player) do
     from(tc in TradeCard,
-      where: tc.trade_id == ^trade_id and tc.card_id == ^card_id
+      where: tc.trade_id == ^trade.id and tc.card_id == ^card.id
     )
     |> Repo.delete_all()
+
+    Repo.update!(
+      Trade.changeset(
+        trade,
+        %{player_last_change_id: player.id, status: "draft"}
+      )
+    )
   end
 
   def get_card!(id), do: Repo.get!(Card, id)

@@ -15,7 +15,7 @@ defmodule CardDimension.Mtg.TradeCard do
   @doc false
   def changeset(ygo_trade_cards, attrs) do
     ygo_trade_cards
-    |> cast(attrs, [:trade_id, :card_id])
-    |> validate_required([:trade_id, :card_id])
+    |> cast(attrs, [:trade_id, :card_id, :from_player_id])
+    |> validate_required([:trade_id, :card_id, :from_player_id])
   end
 end

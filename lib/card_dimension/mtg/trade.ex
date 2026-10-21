@@ -40,7 +40,8 @@ defmodule CardDimension.Mtg.Trade do
 
   def get_trades() do
     from(Trade,
-      preload: [:player_creator, :player_target, :player_last_change, cards: :card_model]
+      preload: [:player_creator, :player_target, :player_last_change, cards: :card_model],
+      order_by: [desc: :updated_at]
     )
     |> Repo.all()
   end
@@ -50,8 +51,9 @@ defmodule CardDimension.Mtg.Trade do
       preload: [:cards],
       where:
         (trade.status == "open" or trade.status == "draft") and
-          trade.player_creator_id == ^player_from_id and
-          trade.player_target_id == ^player_to_id
+          ((trade.player_creator_id == ^player_from_id and trade.player_target_id == ^player_to_id) or
+             (trade.player_target_id == ^player_from_id and
+                trade.player_creator_id == ^player_to_id))
     )
     |> Repo.all()
   end

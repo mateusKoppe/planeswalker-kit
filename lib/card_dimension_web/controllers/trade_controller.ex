@@ -20,15 +20,14 @@ defmodule CardDimensionWeb.TradeController do
       trade_params
       |> Map.merge(%{
         "player_creator_id" => player_creator.id,
-        "player_last_change_id" => player_creator.id
+        "player_last_change_id" => player_creator.id,
+        "from_player_id" => player_creator.id
       })
 
     redirect_to = fn trade -> Map.get(params, "redirect_to", "/#{game}/trades/#{trade.id}") end
 
     case game_module.create_trade(trade) do
       {:ok, trade} ->
-        IO.inspect(trade)
-
         conn
         |> redirect(to: redirect_to.(trade))
 
@@ -41,8 +40,11 @@ defmodule CardDimensionWeb.TradeController do
   def show(conn, %{"id" => id}) do
     game = conn.assigns.game_module
     trade = game.get_trade!(id)
-    players_cards = trade.trade_cards
+
+    players_cards =
+      trade.trade_cards
       |> Enum.group_by(fn card -> card.from_player.nickname end)
+
     render(conn, :show, trade: trade, players_cards: players_cards)
   end
 
@@ -70,21 +72,30 @@ defmodule CardDimensionWeb.TradeController do
 
   def add_card(conn, %{"card" => card_id, "trade" => trade_id} = params) do
     game = conn.assigns.game
-    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
     game_module = conn.assigns.game_module
+    player = conn.assigns.current_scope.player
 
-    # TODO: Should I add some kind of feedback here?
-    game_module.add_card_to_trade(trade_id, card_id)
+    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
+
+    trade = game_module.get_trade!(trade_id)
+    card = game_module.get_card!(card_id)
+
+    game_module.add_card_to_trade(trade, card, player)
 
     conn |> redirect(to: redirect_to)
   end
 
   def delete_card(conn, %{"card" => card_id, "trade" => trade_id} = params) do
     game = conn.assigns.game
-    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
     game_module = conn.assigns.game_module
+    player = conn.assigns.current_scope.player
 
-    game_module.remove_card_from_trade(trade_id, card_id)
+    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
+
+    trade = game_module.get_trade!(trade_id)
+    card = game_module.get_card!(card_id)
+
+    game_module.remove_card_from_trade(trade, card, player)
 
     conn |> redirect(to: redirect_to)
   end
