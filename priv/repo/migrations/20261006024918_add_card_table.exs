@@ -13,8 +13,8 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       timestamps()
     end
 
-    @primary_key {:id, :string, autogenerate: false}
-    create table(:mtg_card_models) do
+    create table(:mtg_card_models, primary_key: false) do
+      add :id, :string, primary_key: true
       add :name, :string, null: false
       add :product_id, references(:mtg_products, on_delete: :delete_all), null: false
       add :typeline, :string, null: false

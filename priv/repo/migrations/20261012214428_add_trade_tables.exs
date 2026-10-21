@@ -22,6 +22,8 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
         null: false,
         primary_key: true
 
+      add :from_player, references(:players, on_delete: :delete_all), null: false
+
       timestamps()
     end
 
@@ -44,6 +46,8 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
       add :card_id, references(:mtg_cards, type: :string, on_delete: :delete_all),
         null: false,
         primary_key: true
+
+      add :from_player, references(:players, on_delete: :delete_all), null: false
 
       timestamps()
     end

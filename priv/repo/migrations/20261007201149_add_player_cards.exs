@@ -2,8 +2,8 @@ defmodule CardDimension.Repo.Migrations.AddPlayerCards do
   use Ecto.Migration
 
   def change do
-    @primary_key {:id, :string, autogenerate: false}
-    create table(:mtg_cards) do
+    create table(:mtg_cards, primary_key: false) do
+      add :id, :string, primary_key: true
       add :player_id, references(:players, on_delete: :delete_all), null: false
 
       add :card_model_id, references(:mtg_card_models, type: :string, on_delete: :delete_all),
