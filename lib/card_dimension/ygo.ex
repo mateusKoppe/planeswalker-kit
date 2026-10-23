@@ -9,23 +9,10 @@ defmodule CardDimension.Ygo do
   alias CardDimension.Accounts.Player
   alias CardDimension.Ygo.{Trade, TradeCard, Product, CardModel, Api, Card}
 
-  def trade_schema, do: Trade
-  def trade_card_schema, do: TradeCard
-
-  def get_card!(id), do: Repo.get!(Card, id)
-
-  def list_cards(player_id) do
-    Card.get_collection(player_id)
-  end
-
-  def list_player_card_copies(player_id, card_id) do
-    from(model in CardModel,
-      join: card in assoc(model, :cards),
-      preload: [cards: {card, [:trades]}],
-      where: card.player_id == ^player_id
-    )
-    |> Repo.get(card_id)
-  end
+  def trade_schema, do: CardDimension.Ygo.Trade
+  def trade_card_schema, do: CardDimension.Ygo.TradeCard
+  def card_schema, do: CardDimension.Ygo.Card
+  def card_model_schema, do: CardDimension.Ygo.CardModel
 
   def save_set(set_name, type) do
     with {:ok, res_info} <- Api.get_sets_info(),

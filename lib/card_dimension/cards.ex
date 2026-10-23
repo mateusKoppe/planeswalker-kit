@@ -1,0 +1,27 @@
+defmodule CardDimension.Cards do
+  import Ecto.Query, warn: false
+  alias CardDimension.Repo
+
+  def get!(game, id), do: Repo.get!(game.card_schema, id)
+
+  def list(game, player_id) do
+    from(card in game.card_schema,
+      join: model in assoc(card, :card_model),
+      join: product in assoc(model, :product),
+      where: card.player_id == ^player_id,
+      order_by: [product.released_at, model.id],
+      group_by: [model.id],
+      select: {model, count(card.id)}
+    )
+    |> Repo.all()
+  end
+
+  def list_player_copies(game, player_id, card_id) do
+    from(model in game.card_model_schema,
+      join: card in assoc(model, :cards),
+      preload: [cards: {card, [:trades]}],
+      where: card.player_id == ^player_id
+    )
+    |> Repo.get(card_id)
+  end
+end

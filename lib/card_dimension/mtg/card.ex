@@ -35,16 +35,4 @@ defmodule CardDimension.Mtg.Card do
     ])
     |> unique_constraint([:id])
   end
-
-  def get_collection(player_id) do
-    from(card in Card,
-      join: model in assoc(card, :card_model),
-      join: product in assoc(model, :product),
-      where: card.player_id == ^player_id,
-      order_by: [product.released_at, model.id],
-      group_by: [model.id],
-      select: {model, count(card.id)}
-    )
-    |> Repo.all()
-  end
 end

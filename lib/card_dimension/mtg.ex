@@ -8,32 +8,10 @@ defmodule CardDimension.Mtg do
   alias CardDimension.Accounts.Player
   alias CardDimension.Mtg.{Card, CardModel, Product, Api, Trade, TradeCard}
 
-  def trade_schema, do: Trade
-  def trade_card_schema, do: TradeCard
-
-  def get_card!(id), do: Repo.get!(Card, id)
-
-  def list_cards(player_id) do Card.get_collection(player_id)
-  end
-
-  def list_player_card_copies(player_id, card_id) do
-    from(model in CardModel,
-      join: card in assoc(model, :cards),
-      preload: [cards: {card, [:trades]}],
-      where: card.player_id == ^player_id
-    )
-    |> Repo.get(card_id)
-  end
-
-  def update_card(%Card{} = card, attrs) do
-    card
-    |> Card.changeset(attrs)
-    |> Repo.update()
-  end
-
-  def change_card(%Card{} = card, attrs \\ %{}) do
-    Card.changeset(card, attrs)
-  end
+  def trade_schema, do: CardDimension.Mtg.Trade
+  def trade_card_schema, do: CardDimension.Mtg.TradeCard
+  def card_schema, do: CardDimension.Mtg.Card
+  def card_model_schema, do: CardDimension.Mtg.CardModel
 
   def save_set(set_code) do
     with {:ok, res_set} <- Api.get_set_info(set_code) do

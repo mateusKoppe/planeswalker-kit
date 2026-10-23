@@ -1,7 +1,7 @@
 defmodule CardDimensionWeb.TradeController do
   use CardDimensionWeb, :controller
 
-  alias CardDimension.Trades
+  alias CardDimension.{Cards, Trades}
 
   def index(conn, _params) do
     game = conn.assigns.game_module
@@ -80,7 +80,7 @@ defmodule CardDimensionWeb.TradeController do
     redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
 
     trade = Trades.get_trade!(game_module, trade_id)
-    card = game_module.get_card!(card_id)
+    card = Cards.get!(game_module, card_id)
 
     Trades.add_card_to_trade(game_module, trade, card, player)
 
@@ -95,7 +95,7 @@ defmodule CardDimensionWeb.TradeController do
     redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
 
     trade = Trades.get_trade!(game_module, trade_id)
-    card = game_module.get_card!(card_id)
+    card = Cards.get!(game_module, card_id)
 
     Trades.remove_card_from_trade(game_module, trade, card, player)
 
