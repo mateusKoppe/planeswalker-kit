@@ -5,10 +5,10 @@ defmodule CardDimensionWeb.CardController do
 
   def index(conn, _params) do
     player = conn.assigns.current_scope.player
-    game_module = conn.assigns.game_module
+    game = conn.assigns.game
 
     cards =
-      Cards.list(game_module, player.id)
+      Cards.list(game, player.id)
 
     conn
     |> render(:list,
@@ -18,17 +18,17 @@ defmodule CardDimensionWeb.CardController do
   end
 
   def show(conn, %{"card_id" => card_id, "player" => player_id} = _params) do
-    game_module = conn.assigns.game_module
+    game = conn.assigns.game
     current_player = conn.assigns.current_scope.player
-    model = CardDimension.Cards.list_player_copies(game_module, player_id, card_id)
+    model = CardDimension.Cards.list_player_copies(game, player_id, card_id)
     player = CardDimension.Accounts.get_player!(player_id)
     card_owned? = player.id == current_player.id
 
     trade =
-      Trades.get_open_trade(game_module, from: current_player.id, to: player.id)
+      Trades.get_open_trade(game, from: current_player.id, to: player.id)
       |> List.first()
 
-    # trades = game_module.get_open_trades(with: current_player)
+    # trades = game.get_open_trades(with: current_player)
     # IO.inspect(trades)
     render(conn, :show, model: model, player: player, trade: trade, card_owned?: card_owned?)
   end

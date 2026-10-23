@@ -20,9 +20,8 @@ defmodule CardDimensionWeb.Router do
 
   def assign_game(conn, game) do
     conn
-    |> assign(:game, game)
     |> assign(
-      :game_module,
+      :game,
       case game do
         :mtg -> CardDimension.Mtg
         :ygo -> CardDimension.Ygo

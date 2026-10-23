@@ -12,7 +12,7 @@
 
   <div class="card-list">
     <%= for {card, amount} <- @cards do %>
-      <a href={"/#{@game}/players/#{@from_player.id}/cards/#{card.id}"}>
+      <a href={"/#{@game.code}/players/#{@from_player.id}/cards/#{card.id}"}>
       <figure class="card">
         <img alt={card.name} src={card_image_src(card)} loading="lazy" />
         <span class="amount">{amount}</span>

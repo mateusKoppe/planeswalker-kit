@@ -9,6 +9,7 @@ defmodule CardDimension.Ygo do
   alias CardDimension.Accounts.Player
   alias CardDimension.Ygo.{Trade, TradeCard, Product, CardModel, Api, Card}
 
+  def code, do: :ygo
   def trade_schema, do: CardDimension.Ygo.Trade
   def trade_card_schema, do: CardDimension.Ygo.TradeCard
   def card_schema, do: CardDimension.Ygo.Card

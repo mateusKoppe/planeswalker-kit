@@ -102,12 +102,12 @@
 
   <div :if={is_nil(@trade) and not @card_owned?} class="info-box">
     Nenhuma troca aberta com {@player.nickname}.
-    <form action={"/#{@game}/trades"} method="post">
+    <form action={"/#{@game.code}/trades"} method="post">
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
       <input
         type="hidden"
         name="redirect_to"
-        value={"/#{@game}/players/#{@player.id}/cards/#{@model.id}"}
+        value={"/#{@game.code}/players/#{@player.id}/cards/#{@model.id}"}
       />
       <input
         type="text"
@@ -121,7 +121,7 @@
 
   <div :if={@trade} class="info-box">
     Troca rolando com {@player.nickname}:
-    <a href={"/#{@game}/trades/#{@trade.id}"}>{@trade.description}</a>
+    <a href={"/#{@game.code}/trades/#{@trade.id}"}>{@trade.description}</a>
   </div>
 
   <h2>Cópias</h2>
@@ -134,24 +134,24 @@
 
       <div :if={@trade}>
         <%= if (Enum.any?(@trade.cards, & &1.id == card.id)) do %>
-          <form action={"/#{@game}/trades/#{@trade.id}/cards/#{card.id}"} method="post">
+          <form action={"/#{@game.code}/trades/#{@trade.id}/cards/#{card.id}"} method="post">
             <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
             <input type="hidden" name="_method" value="delete" />
             <input
               type="hidden"
               name="redirect_to"
-              value={"/#{@game}/players/#{@player.id}/cards/#{@model.id}"}
+              value={"/#{@game.code}/players/#{@player.id}/cards/#{@model.id}"}
             /> Remover da troca <button type="submit">-</button>
           </form>
         <% else %>
-          <form action={"/#{@game}/trades/#{@trade.id}/cards"} method="post">
+          <form action={"/#{@game.code}/trades/#{@trade.id}/cards"} method="post">
             <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
             <input type="hidden" name="card" value={card.id} />
             <input type="hidden" name="_method" value="put" />
             <input
               type="hidden"
               name="redirect_to"
-              value={"/#{@game}/players/#{@player.id}/cards/#{@model.id}"}
+              value={"/#{@game.code}/players/#{@player.id}/cards/#{@model.id}"}
             /> Adicionar na troca <button type="submit">+</button>
           </form>
         <% end %>

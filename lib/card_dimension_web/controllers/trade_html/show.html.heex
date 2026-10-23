@@ -17,10 +17,10 @@
   <.header>
     {@trade.description}
     <%!-- <:actions> --%>
-    <%!--   <.button navigate={~p"/#{@game}/trades"}> --%>
+    <%!--   <.button navigate={~p"/#{@game.code}/trades"}> --%>
     <%!--     <.icon name="hero-arrow-left" /> --%>
     <%!--   </.button> --%>
-    <%!--   <.button variant="primary" navigate={~p"/#{@game}/trades/#{@trade}/edit?return_to=show"}> --%>
+    <%!--   <.button variant="primary" navigate={~p"/#{@game.code}/trades/#{@trade}/edit?return_to=show"}> --%>
     <%!--     <.icon name="hero-pencil-square" /> Edit trade --%>
     <%!--   </.button> --%>
     <%!-- </:actions> --%>
@@ -34,7 +34,7 @@
       <h2>{player}</h2>
       <a
         :for={trade_card <- trade_cards}
-        href={"/#{@game}/players/#{trade_card.card.player_id}/cards/#{trade_card.card.card_model.id}"}
+        href={"/#{@game.code}/players/#{trade_card.card.player_id}/cards/#{trade_card.card.card_model.id}"}
         :key={trade_card.id}
       >
         <img

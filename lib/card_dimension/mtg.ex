@@ -8,6 +8,7 @@ defmodule CardDimension.Mtg do
   alias CardDimension.Accounts.Player
   alias CardDimension.Mtg.{Card, CardModel, Product, Api, Trade, TradeCard}
 
+  def code, do: :mtg
   def trade_schema, do: CardDimension.Mtg.Trade
   def trade_card_schema, do: CardDimension.Mtg.TradeCard
   def card_schema, do: CardDimension.Mtg.Card

@@ -4,8 +4,7 @@ defmodule CardDimensionWeb.TradeController do
   alias CardDimension.{Cards, Trades}
 
   def index(conn, _params) do
-    game = conn.assigns.game_module
-
+    game = conn.assigns.game
     trades = Trades.list_trades(game)
 
     conn
@@ -15,7 +14,6 @@ defmodule CardDimensionWeb.TradeController do
   def create(conn, %{"trade" => trade_params} = params) do
     player_creator = conn.assigns.current_scope.player
     game = conn.assigns.game
-    game_module = conn.assigns.game_module
 
     trade =
       trade_params
@@ -25,9 +23,11 @@ defmodule CardDimensionWeb.TradeController do
         "from_player_id" => player_creator.id
       })
 
-    redirect_to = fn trade -> Map.get(params, "redirect_to", "/#{game}/trades/#{trade.id}") end
+    redirect_to = fn trade ->
+      Map.get(params, "redirect_to", "/#{game.code}/trades/#{trade.id}")
+    end
 
-    case Trades.create_trade(game_module, trade) do
+    case Trades.create_trade(game, trade) do
       {:ok, trade} ->
         conn
         |> redirect(to: redirect_to.(trade))
@@ -39,7 +39,7 @@ defmodule CardDimensionWeb.TradeController do
 
   # TODO: The cards need a way to confirm its origin, so if the owner changes the history is preserved
   def show(conn, %{"id" => id}) do
-    game = conn.assigns.game_module
+    game = conn.assigns.game
 
     trade = Trades.get_trade!(game, id)
 
@@ -51,17 +51,17 @@ defmodule CardDimensionWeb.TradeController do
   end
 
   def edit(conn, %{"id" => id}) do
-    game = conn.assigns.game_module
+    game = conn.assigns.game
     trade = Trades.get_trade!(game, id)
     changeset = game.change_trade(trade)
     render(conn, :edit, trade: trade, changeset: changeset)
   end
 
   def update(conn, %{"id" => id, "trade" => trade_params}) do
-    game = conn.assigns.game_module
+    game = conn.assigns.game
     trade = game.get_trade!(id)
 
-    case game.update_trade(trade, trade_params) do
+    case Trades.update_trade(game, trade, trade_params) do
       {:ok, trade} ->
         conn
         |> put_flash(:info, "Trade updated successfully.")
@@ -74,30 +74,28 @@ defmodule CardDimensionWeb.TradeController do
 
   def add_card(conn, %{"card" => card_id, "trade" => trade_id} = params) do
     game = conn.assigns.game
-    game_module = conn.assigns.game_module
     player = conn.assigns.current_scope.player
 
-    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
+    redirect_to = Map.get(params, "redirect_to", "/#{game.code}/trades/#{trade_id}")
 
-    trade = Trades.get_trade!(game_module, trade_id)
-    card = Cards.get!(game_module, card_id)
+    trade = Trades.get_trade!(game, trade_id)
+    card = Cards.get!(game, card_id)
 
-    Trades.add_card_to_trade(game_module, trade, card, player)
+    Trades.add_card_to_trade(game, trade, card, player)
 
     conn |> redirect(to: redirect_to)
   end
 
   def delete_card(conn, %{"card" => card_id, "trade" => trade_id} = params) do
     game = conn.assigns.game
-    game_module = conn.assigns.game_module
     player = conn.assigns.current_scope.player
 
-    redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
+    redirect_to = Map.get(params, "redirect_to", "/#{game.code}/trades/#{trade_id}")
 
-    trade = Trades.get_trade!(game_module, trade_id)
-    card = Cards.get!(game_module, card_id)
+    trade = Trades.get_trade!(game, trade_id)
+    card = Cards.get!(game, card_id)
 
-    Trades.remove_card_from_trade(game_module, trade, card, player)
+    Trades.remove_card_from_trade(game, trade, card, player)
 
     conn |> redirect(to: redirect_to)
   end

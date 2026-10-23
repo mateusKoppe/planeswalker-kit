@@ -16,7 +16,7 @@
       <td>{trade.player_creator.nickname}, {trade.player_target.nickname}</td>
       <td>{trade.status}</td>
       <td>{trade.updated_at}</td>
-      <td><a href={"/#{@game}/trades/#{trade.id}"}>Abrir</a></td>
+      <td><a href={"/#{@game.code}/trades/#{trade.id}"}>Abrir</a></td>
     </tr>
   </table>
 </Layouts.app>
