@@ -82,7 +82,7 @@ defmodule CardDimensionWeb.TradeController do
     trade = Trades.get_trade!(game_module, trade_id)
     card = game_module.get_card!(card_id)
 
-    game_module.add_card_to_trade(trade, card, player)
+    Trades.add_card_to_trade(game_module, trade, card, player)
 
     conn |> redirect(to: redirect_to)
   end
@@ -97,7 +97,7 @@ defmodule CardDimensionWeb.TradeController do
     trade = Trades.get_trade!(game_module, trade_id)
     card = game_module.get_card!(card_id)
 
-    game_module.remove_card_from_trade(trade, card, player)
+    Trades.remove_card_from_trade(game_module, trade, card, player)
 
     conn |> redirect(to: redirect_to)
   end

@@ -8,41 +8,12 @@ defmodule CardDimension.Mtg do
   alias CardDimension.Accounts.Player
   alias CardDimension.Mtg.{Card, CardModel, Product, Api, Trade, TradeCard}
 
-  # TODO: Do not create duplicates (Can use compose primary key as well)
-  def add_card_to_trade(%Trade{} = trade, %Card{} = card, %Player{} = player) do
-    TradeCard.changeset(%TradeCard{}, %{
-      trade_id: trade.id,
-      card_id: card.id,
-      from_player_id: card.player_id
-    })
-    |> Repo.insert()
-
-    Repo.update!(
-      Trade.changeset(
-        trade,
-        %{player_last_change_id: player.id, status: "draft"}
-      )
-    )
-  end
-
-  def remove_card_from_trade(%Trade{} = trade, %Card{} = card, %Player{} = player) do
-    from(tc in TradeCard,
-      where: tc.trade_id == ^trade.id and tc.card_id == ^card.id
-    )
-    |> Repo.delete_all()
-
-    Repo.update!(
-      Trade.changeset(
-        trade,
-        %{player_last_change_id: player.id, status: "draft"}
-      )
-    )
-  end
+  def trade_schema, do: Trade
+  def trade_card_schema, do: TradeCard
 
   def get_card!(id), do: Repo.get!(Card, id)
 
-  def list_cards(player_id) do
-    Card.get_collection(player_id)
+  def list_cards(player_id) do Card.get_collection(player_id)
   end
 
   def list_player_card_copies(player_id, card_id) do

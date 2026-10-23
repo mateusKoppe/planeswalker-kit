@@ -54,4 +54,41 @@ defmodule CardDimension.Trades do
 
     trade_schema.changeset(trade, attrs)
   end
+
+  # TODO: Do not create duplicates (Can use compose primary key as well)
+  def add_card_to_trade(game, trade, card, player) do
+    trade_schema = game.trade_schema()
+    trade_card_schema = game.trade_card_schema()
+
+    trade_card_schema.changeset(struct(trade_card_schema), %{
+      trade_id: trade.id,
+      card_id: card.id,
+      from_player_id: card.player_id
+    })
+    |> Repo.insert()
+
+    Repo.update!(
+      trade_schema.changeset(
+        trade,
+        %{player_last_change_id: player.id, status: "draft"}
+      )
+    )
+  end
+
+  def remove_card_from_trade(game, trade, card, player) do
+    trade_schema = game.trade_schema()
+    trade_card_schema = game.trade_card_schema()
+
+    from(tc in trade_card_schema,
+      where: tc.trade_id == ^trade.id and tc.card_id == ^card.id
+    )
+    |> Repo.delete_all()
+
+    Repo.update!(
+      trade_schema.changeset(
+        trade,
+        %{player_last_change_id: player.id, status: "draft"}
+      )
+    )
+  end
 end
