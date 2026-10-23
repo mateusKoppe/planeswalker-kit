@@ -45,53 +45,53 @@
   <div class="info-container">
     <div class="card-image-box">
       <figure>
-        <img src={card_image_src(@card)} loading="lazy" />
+        <img src={card_image_src(@model)} loading="lazy" />
       </figure>
     </div>
 
     <div>
       <div>
-        <h1>{@card.name}</h1>
+        <h1>{@model.name}</h1>
       </div>
       <div class="info-box">
-        <%= case @card do %>
+        <%= case @model do %>
           <% %CardDimension.Mtg.CardModel{} -> %>
             <div>
-              {@card.typeline}
+              {@model.typeline}
             </div>
             <hr />
             <div>
-              <p :if={@card.description}>
-                {@card.description}
+              <p :if={@model.description}>
+                {@model.description}
               </p>
-              <%= if (@card.flavor_text) do %>
-                <i>{@card.flavor_text}</i>
+              <%= if (@model.flavor_text) do %>
+                <i>{@model.flavor_text}</i>
               <% end %>
             </div>
-            <%= if (@card.power) do %>
+            <%= if (@model.power) do %>
               <hr />
               <div>
-                {@card.power} / {@card.toughness}
+                {@model.power} / {@model.toughness}
               </div>
             <% end %>
           <% %CardDimension.Ygo.CardModel{} -> %>
             <div>
-              <%= if (@card.typeline) do %>
-                {Enum.join(@card.typeline, "/")}
+              <%= if (@model.typeline) do %>
+                {Enum.join(@model.typeline, "/")}
               <% end %>
               <hr />
               <div>
-                <p :if={@card.description}>
-                  {@card.description}
+                <p :if={@model.description}>
+                  {@model.description}
                 </p>
-                <%= if (@card.flavor_text) do %>
-                  <i>{@card.flavor_text}</i>
+                <%= if (@model.flavor_text) do %>
+                  <i>{@model.flavor_text}</i>
                 <% end %>
               </div>
-              <%= if (@card.atk) do %>
+              <%= if (@model.atk) do %>
                 <hr />
                 <div>
-                  ATK/{@card.atk} DEF/{@card.def}
+                  ATK/{@model.atk} DEF/{@model.def}
                 </div>
               <% end %>
             </div>
@@ -100,14 +100,14 @@
     </div>
   </div>
 
-  <div :if={is_nil(@trade)} class="info-box">
+  <div :if={is_nil(@trade) and not @card_owned?} class="info-box">
     Nenhuma troca aberta com {@player.nickname}.
     <form action={"/#{@game}/trades"} method="post">
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
       <input
         type="hidden"
         name="redirect_to"
-        value={"/#{@game}/players/#{@player.id}/cards/#{@card.id}"}
+        value={"/#{@game}/players/#{@player.id}/cards/#{@model.id}"}
       />
       <input
         type="text"
@@ -125,9 +125,9 @@
   </div>
 
   <h2>Cópias</h2>
-  <%= for card <- @card.cards do %>
+  <%= for card <- @model.cards do %>
     <div class="info-box">
-      {card.id} Adicionada em: {@card.inserted_at}
+      {card.id} Adicionada em: {@model.inserted_at}
       <%= for trade <- card.trades do %>
         {trade.description}
       <% end %>
@@ -140,7 +140,7 @@
             <input
               type="hidden"
               name="redirect_to"
-              value={"/#{@game}/players/#{@player.id}/cards/#{@card.id}"}
+              value={"/#{@game}/players/#{@player.id}/cards/#{@model.id}"}
             /> Remover da troca <button type="submit">-</button>
           </form>
         <% else %>
@@ -151,7 +151,7 @@
             <input
               type="hidden"
               name="redirect_to"
-              value={"/#{@game}/players/#{@player.id}/cards/#{@card.id}"}
+              value={"/#{@game}/players/#{@player.id}/cards/#{@model.id}"}
             /> Adicionar na troca <button type="submit">+</button>
           </form>
         <% end %>

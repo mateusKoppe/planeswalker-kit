@@ -1,11 +1,12 @@
 defmodule CardDimensionWeb.TradeController do
   use CardDimensionWeb, :controller
 
+  alias CardDimension.Trades
+
   def index(conn, _params) do
     game = conn.assigns.game_module
-    trade_module = Module.concat(game, Trade)
 
-    trades = trade_module.get_trades()
+    trades = Trades.list_trades(game)
 
     conn
     |> render(:index, trades: trades)
@@ -26,7 +27,7 @@ defmodule CardDimensionWeb.TradeController do
 
     redirect_to = fn trade -> Map.get(params, "redirect_to", "/#{game}/trades/#{trade.id}") end
 
-    case game_module.create_trade(trade) do
+    case Trades.create_trade(game_module, trade) do
       {:ok, trade} ->
         conn
         |> redirect(to: redirect_to.(trade))
@@ -39,7 +40,8 @@ defmodule CardDimensionWeb.TradeController do
   # TODO: The cards need a way to confirm its origin, so if the owner changes the history is preserved
   def show(conn, %{"id" => id}) do
     game = conn.assigns.game_module
-    trade = game.get_trade!(id)
+
+    trade = Trades.get_trade!(game, id)
 
     players_cards =
       trade.trade_cards
@@ -50,7 +52,7 @@ defmodule CardDimensionWeb.TradeController do
 
   def edit(conn, %{"id" => id}) do
     game = conn.assigns.game_module
-    trade = game.get_trade!(id)
+    trade = Trades.get_trade!(game, id)
     changeset = game.change_trade(trade)
     render(conn, :edit, trade: trade, changeset: changeset)
   end
@@ -77,7 +79,7 @@ defmodule CardDimensionWeb.TradeController do
 
     redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
 
-    trade = game_module.get_trade!(trade_id)
+    trade = Trades.get_trade!(game_module, trade_id)
     card = game_module.get_card!(card_id)
 
     game_module.add_card_to_trade(trade, card, player)
@@ -92,7 +94,7 @@ defmodule CardDimensionWeb.TradeController do
 
     redirect_to = Map.get(params, "redirect_to", "/#{game}/trades/#{trade_id}")
 
-    trade = game_module.get_trade!(trade_id)
+    trade = Trades.get_trade!(game_module, trade_id)
     card = game_module.get_card!(card_id)
 
     game_module.remove_card_from_trade(trade, card, player)
