@@ -7,7 +7,7 @@
     <:col :let={trade} label="Description">{trade.nickname}</:col>
     <:action :let={trade}>
       <div class="sr-only">
-        <.link navigate={~p"/#{@game}/players/#{trade}"}>Show</.link>
+        <.link navigate={~p"/#{@game.code}/players/#{trade}"}>Show</.link>
       </div>
     </:action>
   </.table>

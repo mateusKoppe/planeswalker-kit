@@ -9,9 +9,9 @@ defmodule CardDimensionWeb.PlayerController do
   end
 
   def show(conn, %{"player" => player_id} = _params) do
-    game = Module.concat(conn.assigns.game, Card)
+    game = conn.assigns.game
 
-    cards = game.get_collection(player_id)
+    cards = CardDimension.Cards.list(game, player_id)
     player = CardDimension.Accounts.get_player!(player_id)
 
     conn

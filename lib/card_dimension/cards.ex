@@ -9,7 +9,7 @@ defmodule CardDimension.Cards do
       join: model in assoc(card, :card_model),
       join: product in assoc(model, :product),
       where: card.player_id == ^player_id,
-      order_by: [product.released_at, model.id],
+      order_by: [desc: card.inserted_at, desc: product.released_at, asc: model.id],
       group_by: [model.id],
       select: {model, count(card.id)}
     )
@@ -20,7 +20,8 @@ defmodule CardDimension.Cards do
     from(model in game.card_model_schema,
       join: card in assoc(model, :cards),
       preload: [cards: {card, [:trades]}],
-      where: card.player_id == ^player_id
+      where: card.player_id == ^player_id,
+      order_by: card.inserted_at
     )
     |> Repo.get(card_id)
   end
