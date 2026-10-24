@@ -4,7 +4,7 @@ defmodule CardDimension.Cards do
 
   def get!(game, id), do: Repo.get!(game.card_schema, id)
 
-  def list(game, player_id) do
+  def list(game, player_id, filter \\ %{}) do
     from(card in game.card_schema,
       join: model in assoc(card, :card_model),
       join: product in assoc(model, :product),
@@ -13,6 +13,40 @@ defmodule CardDimension.Cards do
       group_by: [model.id],
       select: {model, count(card.id)}
     )
+    |> then(fn query ->
+      Enum.reduce(filter, query, fn {field, value}, query ->
+        from([card, model] in query,
+          where:
+            ^case field do
+              x when x in ["name", "description"] ->
+                dynamic(
+                  [card, model],
+                  fragment("lower(?) like lower(?)", field(model, ^field), ^"%#{value}%")
+                )
+
+              x when x in ["type"] ->
+                dynamic(
+                  [card, model],
+                  fragment("lower(?) like lower(?)", model.typeline, ^"%#{value}%")
+                )
+
+              x when x in ["color"] ->
+                dynamic(
+                  [card, model],
+                  ## I hate this Mysql JSON SEARCH
+                  fragment(
+                    "JSON_SEARCH(JSON_EXTRACT(?, '$'), 'all', ?) IS NOT NULL",
+                    model.colors,
+                    ^value
+                  )
+                )
+
+              _ ->
+                dynamic([card, model], field(model, ^field) == ^value)
+            end
+        )
+      end)
+    end)
     |> Repo.all()
   end
 

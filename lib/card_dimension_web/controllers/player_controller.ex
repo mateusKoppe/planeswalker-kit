@@ -8,14 +8,19 @@ defmodule CardDimensionWeb.PlayerController do
     |> render(:index, players: players)
   end
 
-  def show(conn, %{"player" => player_id} = _params) do
+  def show(conn, %{"player" => player_id} = params) do
     game = conn.assigns.game
 
-    cards = CardDimension.Cards.list(game, player_id)
+    filter =
+      Map.get(params, "filter", %{})
+      |> Map.reject(fn {_field, value} -> value == "" end)
+
+
+    cards = CardDimension.Cards.list(game, player_id, filter)
     player = CardDimension.Accounts.get_player!(player_id)
 
     conn
     |> put_view(html: CardDimensionWeb.CardHTML)
-    |> render(:list, cards: cards, from_player: player)
+    |> render(:list, cards: cards, from_player: player, filter: filter)
   end
 end

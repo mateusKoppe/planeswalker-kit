@@ -1,10 +1,119 @@
 <style>
-#listSetCards {
-}
+  .filter-form {
+    margin: 10px 0;
+  }
+
+  #listSetCards {
+  }
 </style>
 
 <main id="listSetCards">
   <h1>Cartas do {@from_player.nickname}</h1>
+
+  <form :if={@game.code == :mtg} class="filter-form">
+    <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
+    <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
+
+    <select name="filter[type]">
+      <option value="">ALL</option>
+      <option
+        :for={type <- ["artifact", "creature", "enchantment", "instant", "land", "sorcery"]}
+        value={type}
+        selected={type == @filter["type"]}
+      >
+        {type}
+      </option>
+    </select>
+
+    <select name="filter[color]">
+      <option value="">ALL</option>
+      <option
+        :for={
+          {label, value} <- [
+            {"WHITE", "W"},
+            {"BLUE", "U"},
+            {"BLACK", "B"},
+            {"RED", "R"},
+            {"GREEN", "G"}
+          ]
+        }
+        value={value}
+        selected={value == @filter["color"]}
+      >
+        {label}
+      </option>
+    </select>
+
+    <button>Filtrar</button>
+  </form>
+
+  <form :if={@game.code == :ygo} class="filter-form">
+    <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
+    <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
+    <select name="filter[attribute]">
+      <option value="">ALL</option>
+      <option
+        :for={atr <- ["EARTH", "FIRE", "DARK", "LIGHT", "WATER", "WIND"]}
+        value={atr}
+        selected={atr == @filter["attribute"]}
+      >
+        {atr}
+      </option>
+    </select>
+    <select name="filter[frame_type]">
+      <option value="">ALL</option>
+      <option
+        :for={frame_type <- ["effect", "fusion", "normal", "ritual", "spell", "trap"]}
+        value={frame_type}
+        selected={frame_type == @filter["frame_type"]}
+      >
+        {frame_type}
+      </option>
+    </select>
+
+    <select name="filter[race]">
+      <option value="">ALL</option>
+      <option
+        :for={
+          race <- [
+            "Fiend",
+            "Reptile",
+            "Warrior",
+            "Spellcaster",
+            "Fairy",
+            "Insect",
+            "Zombie",
+            "Rock",
+            "Machine",
+            "Thunder",
+            "Aqua",
+            "Fish",
+            "Beast",
+            "Pyro",
+            "Equip",
+            "Quick-Play",
+            "Normal",
+            "Continuous",
+            "Field",
+            "Counter",
+            "Beast-Warrior",
+            "Plant",
+            "Dinosaur",
+            "Dragon",
+            "Winged Beast",
+            "Ritual",
+            "Sea Serpent"
+          ]
+        }
+        value={race}
+        selected={race == @filter["race"]}
+      >
+        {race}
+      </option>
+    </select>
+
+    <button>Filtrar</button>
+  </form>
 
   <%!-- <div class="progress-bar"> --%>
   <%!--   <div class="bar" style="width: 8%"> <%= ownedPercentage %>% </div> --%>
@@ -13,10 +122,10 @@
   <div class="card-list">
     <%= for {card, amount} <- @cards do %>
       <a href={"/#{@game.code}/players/#{@from_player.id}/cards/#{card.id}"}>
-      <figure class="card">
-        <img alt={card.name} src={card_image_src(card)} loading="lazy" />
-        <span class="amount">{amount}</span>
-      </figure>
+        <figure class="card">
+          <img alt={card.name} src={card_image_src(card)} loading="lazy" />
+          <span class="amount">{amount}</span>
+        </figure>
       </a>
     <% end %>
   </div>

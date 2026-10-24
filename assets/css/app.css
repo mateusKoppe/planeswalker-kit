@@ -24,8 +24,10 @@ body {
   margin: 0;
   position: relative;
 
+
   img {
     width: 100%;
+    max-width: 300px;
   }
 
   .amount {

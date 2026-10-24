@@ -3,17 +3,24 @@ defmodule CardDimensionWeb.CardController do
 
   alias CardDimension.{Cards, Trades}
 
-  def index(conn, _params) do
+  def index(conn, params) do
     player = conn.assigns.current_scope.player
     game = conn.assigns.game
 
+    filter =
+      Map.get(params, "filter", %{})
+      |> Map.reject(fn {_field, value} -> value == "" end)
+
     cards =
-      Cards.list(game, player.id)
+      Cards.list(game, player.id, filter)
+
+    IO.inspect(filter)
 
     conn
     |> render(:list,
       cards: cards,
-      from_player: player
+      from_player: player,
+      filter: filter
     )
   end
 
