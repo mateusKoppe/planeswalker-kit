@@ -44,6 +44,17 @@
       </option>
     </select>
 
+    <select name="filter[rarity]">
+      <option value="">ALL</option>
+      <option
+        :for={{value, rarity} <- [{1, "common"}, {2, "uncommon"}, {3, "rare"}]}
+        value={value}
+        selected={value == @filter["rarity"]}
+      >
+        {rarity}
+      </option>
+    </select>
+
     <button>Filtrar</button>
   </form>
 
