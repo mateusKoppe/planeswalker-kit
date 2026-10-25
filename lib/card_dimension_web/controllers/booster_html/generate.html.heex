@@ -40,7 +40,7 @@
       <div class="cards-preview">
         <%!-- <h2 class="card-title"> fasfdsf </h2> --%>
         <%= for card <- pack[:cards] do %>
-          <img src={"/cards/image/#{card}?size=tiny"} />
+          <img src={card_image_src(card)} />
         <% end %>
       </div>
       <div style="text-align: center">

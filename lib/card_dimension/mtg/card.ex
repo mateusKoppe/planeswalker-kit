@@ -1,10 +1,8 @@
 defmodule CardDimension.Mtg.Card do
-  import Ecto.Query
   import Ecto.Changeset
   use Ecto.Schema
-  alias CardDimension.Repo
-  alias CardDimension.Mtg.{CardModel, Card, Trade, TradeCard}
-  alias CardDimension.Account.Player
+  alias CardDimension.Mtg.{CardModel, Trade, TradeCard}
+  alias CardDimension.Accounts.Player
 
   @derive {Jason.Encoder, only: [:id, :printed_at, :recycled_at, :card_model, :inserted_at ]}
   @primary_key {:id, :string, autogenerate: false}

@@ -1,7 +1,6 @@
 defmodule CardDimension.Mtg.Product do
   use Ecto.Schema
-  alias CardDimension.Repo
-  alias CardDimension.Mtg.{CardModel, Product, Collection, Api}
+  alias CardDimension.Mtg.{CardModel, Product}
   import Ecto.Changeset
 
   @derive {Jason.Encoder, only: [:id, :name]}
@@ -61,7 +60,7 @@ defmodule CardDimension.Mtg.Product do
     target_colors = ["W", "U", "B", "R", "G"]
 
     validate_color = fn color ->
-      Enum.any?(pack, fn card -> color in card["colors"] end)
+      Enum.any?(pack, fn card -> color in card.colors end)
     end
 
     Enum.all?(target_colors, validate_color)
@@ -70,9 +69,9 @@ defmodule CardDimension.Mtg.Product do
   def pack_config_classic_draft do
     %{
       get: [
-        [filter: [config_filter_rarity("common"), config_remove_basic_land()], amount: 11],
-        [filter: [config_filter_rarity("uncommon")], amount: 3],
-        [filter: [config_filter_rarity("rare")], amount: 1]
+        [filter: [config_filter_rarity(:common), config_remove_basic_land()], amount: 11],
+        [filter: [config_filter_rarity(:uncommon)], amount: 3],
+        [filter: [config_filter_rarity(:rare)], amount: 1]
       ],
       validate: [
         &color_balance/1
@@ -80,6 +79,6 @@ defmodule CardDimension.Mtg.Product do
     }
   end
 
-  def config_remove_basic_land(), do: &(not String.contains?(&1["type_line"], "Basic Land"))
-  def config_filter_rarity(rarity), do: &(&1["rarity"] == rarity)
+  def config_remove_basic_land(), do: &(not String.contains?(&1.typeline, "Basic Land"))
+  def config_filter_rarity(rarity), do: &(&1.rarity == rarity)
 end

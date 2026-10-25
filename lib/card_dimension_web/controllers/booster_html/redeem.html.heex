@@ -1,0 +1,20 @@
+<div>
+  <h1>Abrir Booster!</h1>
+
+  <form id="redeem" action="/mtg/boosters/redeem" method="post">
+    <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+    <input value={@token} type="hidden" name="token" />
+  </form>
+
+  <div class="info-box">
+    Booster de código: {@token}
+    <button :if={!@opened_pack} form="redeem">Resgatar</button>
+    <p :if={@opened_pack}>Resgatado!</p>
+  </div>
+  <div class="card-list medium">
+    <figure :for={card <- @pack} class="card">
+      <img src={card_image_src(card)} />
+    </figure>
+  </div>
+  <button :if={!@opened_pack} form="redeem">Resgatar</button>
+</div>

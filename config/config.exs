@@ -37,7 +37,7 @@ config :card_dimension, CardDimensionWeb.Endpoint,
   pubsub_server: CardDimension.PubSub,
   live_view: [signing_salt: "om+5fx4B"]
 
-config :card_dimension, CardDimension.BoosterPackToken,
+config :card_dimension, CardDimension.Mtg.BoosterPackToken,
   secret_key: System.get_env("BOOSTER_PACK_SECRET_KEY") || "booster_pack_secret_key"
 
 # Configure the mailer

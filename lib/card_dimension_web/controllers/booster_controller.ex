@@ -1,36 +1,39 @@
 defmodule CardDimensionWeb.BoosterController do
-  alias CardDimension.Mtg.{Pack, Card, Collection, BoosterPackToken}
+  alias CardDimension.Mtg.{Pack, Collection, BoosterPackToken}
   use CardDimensionWeb, :controller
 
   def index(conn, _) do
     pack =
       Pack.open_seeded_pack("dis", 123)
 
-    formated_pack =
-      pack
-      |> Enum.map(&Card.cached_file_name(&1))
-
-    render(conn, :index, pack: formated_pack)
+    render(conn, :index, pack: pack)
   end
 
-  def redeem_booster(conn, params) do
-    player = Map.get(params, "player")
+  def show_booster(conn, params) do
+    player = conn.assigns.current_scope.player
     token = Map.get(params, "token")
 
     with {:token, token} when not is_nil(token) <- {:token, token},
-         {:player, player} when not is_nil(player) <- {:player, player},
-         {:ok, pack} <- Collection.open_seeded_pack(player, token) do
-      formated_pack =
-        pack
-        |> Enum.map(&Card.cached_file_name(&1))
-
-      render(conn, :index, pack: formated_pack)
+         {:ok, pack} <- Collection.peek_seeded_pack(token) do
+      # TODO: Need to handle the already opened pack
+      render(conn, :redeem, pack: pack, token: token, opened_pack: false)
     else
       {:token, nil} ->
-        text(conn, "Invalid Token")
+        text(conn, "Token invalido")
 
-      {:player, nil} ->
-        render(conn, :redeem_error, token: token)
+      {:error, msg} ->
+        text(conn, msg)
+    end
+  end
+
+  def redeem_booster(conn, %{"token" => token}) do
+    player = conn.assigns.current_scope.player
+
+    with {:ok, pack} <- Collection.open_seeded_pack(player, token) do
+      render(conn, :redeem, pack: pack, token: token, opened_pack: true)
+    else
+      {:token, nil} ->
+        text(conn, "Token invalido")
 
       {:error, msg} ->
         text(conn, msg)
@@ -39,16 +42,16 @@ defmodule CardDimensionWeb.BoosterController do
 
   def generate(conn, _params) do
     set_id = 4
+
     packs =
       Enum.map(1..14, fn _ ->
         %{token: token, seed: seed} = BoosterPackToken.generate(set_id)
 
         cards =
-          Pack.open_seeded_pack(CardDimension.BoosterPackToken.id_to_expansion(set_id), seed)
-          |> Enum.map(&Card.cached_file_name(&1))
+          Pack.open_seeded_pack(CardDimension.Mtg.BoosterPackToken.id_to_expansion(set_id), seed)
 
         {:ok, qrcode} =
-          url(~p"/boosters/redeem?token=#{token}")
+          url(~p"/mtg/boosters/redeem?token=#{token}")
           |> QRCode.create()
           |> QRCode.render()
           |> QRCode.to_base64()

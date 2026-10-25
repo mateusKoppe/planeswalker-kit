@@ -43,9 +43,6 @@ defmodule CardDimensionWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
-    get "/boosters", BoosterController, :index
-    get "/boosters/redeem", BoosterController, :redeem_booster
-    get "/boosters/generate", BoosterController, :generate
     get "/cached-images", CachedImageController, :card_image
     # get "/cards", CardController, :index
   end
@@ -64,6 +61,9 @@ defmodule CardDimensionWeb.Router do
       live "/players/settings", PlayerLive.Settings, :edit
       live "/players/settings/confirm-email/:token", PlayerLive.Settings, :confirm_email
     end
+
+    ## Just so the legacy printed boosters don't break the URL
+    get "/boosters/redeem", BoosterController, :redeem_booster
 
     scope "/ygo" do
       pipe_through :ygo_layout
@@ -87,6 +87,11 @@ defmodule CardDimensionWeb.Router do
       get "/players/:player", PlayerController, :show
       get "/players/:player/cards/:card_id", CardController, :show
       get "/cards", CardController, :index
+
+      get "/boosters", BoosterController, :index
+      get "/boosters/redeem", BoosterController, :show_booster
+      post "/boosters/redeem", BoosterController, :redeem_booster
+      get "/boosters/generate", BoosterController, :generate
     end
 
     post "/players/update-password", PlayerSessionController, :update_password

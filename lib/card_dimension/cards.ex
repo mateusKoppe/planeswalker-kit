@@ -59,4 +59,12 @@ defmodule CardDimension.Cards do
     )
     |> Repo.get(card_id)
   end
+
+  def from_product(game, product_code) do
+    from(model in game.card_model_schema,
+      join: product in assoc(model, :product),
+      where: product.code == ^product_code,
+      select: model)
+    |> Repo.all()
+  end
 end

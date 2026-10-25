@@ -18,6 +18,10 @@ body {
   display: grid;
   gap: 3px;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+
+  &.medium {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
 }
 
 .card {
@@ -43,6 +47,15 @@ body {
   }
 }
 
+
+.info-box {
+  background-color: rgba(255, 255, 255, 0.5);
+  border: 3px solid #333;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px 0;
+}
+
 .ygo {
   .card .amount {
     right: 25px;
@@ -60,7 +73,8 @@ body {
 
 
 .resource-table {
-  background-color: rgb(220, 187, 118, 0.8);;
+  background-color: rgb(220, 187, 118, 0.8);
+  ;
   width: 100%;
 
   td {
