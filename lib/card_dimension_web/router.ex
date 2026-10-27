@@ -43,8 +43,6 @@ defmodule CardDimensionWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
-    get "/cached-images", CachedImageController, :card_image
-    # get "/cards", CardController, :index
   end
 
   # Other scopes may use custom stacks.
@@ -68,25 +66,29 @@ defmodule CardDimensionWeb.Router do
     scope "/ygo" do
       pipe_through :ygo_layout
 
+      get "/", GameController, :index
       resources "/trades", TradeController, except: [:delete]
       put "/trades/:trade/cards", TradeController, :add_card
       delete "/trades/:trade/cards/:card", TradeController, :delete_card
       get "/players", PlayerController, :index
       get "/players/:player", PlayerController, :show
-      get "/players/:player/cards/:card_id", CardController, :show
+      get "/players/:player/cards/:card", PlayerController, :show_card
       get "/cards", CardController, :index
+      get "/cards/:card", CardController, :show
     end
 
     scope "/mtg" do
       pipe_through :mtg_layout
 
+      get "/", GameController, :index
       resources "/trades", TradeController, except: [:delete]
       put "/trades/:trade/cards", TradeController, :add_card
       delete "/trades/:trade/cards/:card", TradeController, :delete_card
       get "/players", PlayerController, :index
       get "/players/:player", PlayerController, :show
-      get "/players/:player/cards/:card_id", CardController, :show
+      get "/players/:player/cards/:card", PlayerController, :show_card
       get "/cards", CardController, :index
+      get "/cards/:card", CardController, :show
 
       get "/boosters", BoosterController, :index
       get "/boosters/redeem", BoosterController, :show_booster

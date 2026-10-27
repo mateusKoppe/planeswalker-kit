@@ -8,7 +8,8 @@
 </style>
 
 <main id="listSetCards">
-  <h1>Cartas do {@from_player.nickname}</h1>
+  <h1 :if={@from_player}>Cartas do {@from_player.nickname}</h1>
+  <h1 :if={!@from_player}>Cartas de {@game.name}</h1>
 
   <form :if={@game.code == :mtg} class="filter-form">
     <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
@@ -130,14 +131,5 @@
   <%!--   <div class="bar" style="width: 8%"> <%= ownedPercentage %>% </div> --%>
   <%!-- </div> --%>
 
-  <div class="card-list">
-    <%= for {card, amount} <- @cards do %>
-      <a href={"/#{@game.code}/players/#{@from_player.id}/cards/#{card.id}"}>
-        <figure class="card">
-          <img alt={card.name} src={card_image_src(card)} loading="lazy" />
-          <span class="amount">{amount}</span>
-        </figure>
-      </a>
-    <% end %>
-  </div>
+  <.card_list game={@game} player={@from_player} cards={@cards} />
 </main>

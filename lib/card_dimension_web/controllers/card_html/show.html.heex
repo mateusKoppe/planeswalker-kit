@@ -92,7 +92,7 @@
     </div>
   </div>
 
-  <div :if={is_nil(@trade) and not @card_owned?} class="info-box">
+  <div :if={is_nil(@trade) and not @card_owned? and @player} class="info-box">
     Nenhuma troca aberta com {@player.nickname}.
     <form action={"/#{@game.code}/trades"} method="post">
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />

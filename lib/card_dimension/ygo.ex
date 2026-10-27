@@ -6,10 +6,10 @@ defmodule CardDimension.Ygo do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
-  alias CardDimension.Accounts.Player
-  alias CardDimension.Ygo.{Trade, TradeCard, Product, CardModel, Api, Card}
+  alias CardDimension.Ygo.{Product, CardModel, Api}
 
   def code, do: :ygo
+  def name, do: "Yu-Gi-Oh"
   def trade_schema, do: CardDimension.Ygo.Trade
   def trade_card_schema, do: CardDimension.Ygo.TradeCard
   def card_schema, do: CardDimension.Ygo.Card

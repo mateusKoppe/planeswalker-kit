@@ -3,12 +3,12 @@ defmodule CardDimension.Cards do
   alias CardDimension.Repo
 
   def get!(game, id), do: Repo.get!(game.card_schema, id)
+  def get_model!(game, id), do: Repo.get!(from(c in game.card_model_schema, preload: [cards: [:trades]]), id)
 
-  def list(game, player_id, filter \\ %{}) do
+  def list(game, filter \\ %{}) do
     from(card in game.card_schema,
       join: model in assoc(card, :card_model),
       join: product in assoc(model, :product),
-      where: card.player_id == ^player_id,
       order_by: [desc: card.inserted_at, desc: product.released_at, asc: model.id],
       group_by: [model.id],
       select: {model, count(card.id)}
@@ -41,6 +41,9 @@ defmodule CardDimension.Cards do
                   )
                 )
 
+              x when x in ["player_id"] ->
+                dynamic([card], field(card, ^field) == ^value)
+
               _ ->
                 dynamic([card, model], field(model, ^field) == ^value)
             end
@@ -64,7 +67,8 @@ defmodule CardDimension.Cards do
     from(model in game.card_model_schema,
       join: product in assoc(model, :product),
       where: product.code == ^product_code,
-      select: model)
+      select: model
+    )
     |> Repo.all()
   end
 end
