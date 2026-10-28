@@ -25,12 +25,12 @@ defmodule CardDimension.Ygo.Card do
       :id,
       :printed_at,
       :recycled_at,
-      :card_id,
+      :card_model_id,
       :player_id
     ])
     |> validate_required([
       :id,
-      :card_id,
+      :card_model_id,
       :player_id
     ])
     |> unique_constraint([:id])

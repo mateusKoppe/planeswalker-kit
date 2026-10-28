@@ -16,21 +16,36 @@
 <Layouts.app flash={@flash}>
   <.header>
     {@trade.description}
-    <%!-- <:actions> --%>
-    <%!--   <.button navigate={~p"/#{@game.code}/trades"}> --%>
-    <%!--     <.icon name="hero-arrow-left" /> --%>
-    <%!--   </.button> --%>
-    <%!--   <.button variant="primary" navigate={~p"/#{@game.code}/trades/#{@trade}/edit?return_to=show"}> --%>
-    <%!--     <.icon name="hero-pencil-square" /> Edit trade --%>
-    <%!--   </.button> --%>
-    <%!-- </:actions> --%>
   </.header>
 
-  <p>({@trade.status})</p>
-  <p>Ultima mudança por: {@trade.player_last_change.nickname}</p>
+  <div class="info-box">
+    <%= case @trade.status do %>
+      <% :draft -> %>
+        Ultima mudança por {@trade.player_last_change.nickname} em {@trade.updated_at}
+        <form method="post">
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="_method" value="put" />
+          <input type="hidden" name="trade[status]" value="open" />
+          <button>Confirmar</button>
+        </form>
+      <% :open -> %>
+        Confirmada por {@trade.player_last_change.nickname} em {@trade.updated_at}
+        <%!-- {@trade.player_last_change.id <> " - " <> @current_scope.player.id} --%>
+        <form :if={@trade.player_last_change.id != @current_scope.player.id} method="post">
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="_method" value="put" />
+          <input type="hidden" name="trade[status]" value="approved" />
+          <button>Aprovar</button>
+        </form>
+      <% :approved -> %>
+        Aprovada por {@trade.player_last_change.nickname} em {@trade.updated_at}
+      <% :cancelled -> %>
+        Cancelada por {@trade.player_last_change.nickname} em {@trade.updated_at}
+    <% end %>
+  </div>
 
   <div class="players-trades">
-    <div class="player-box" :for={{player, trade_cards} <- @players_cards}>
+    <div :for={{player, trade_cards} <- @players_cards} class="player-box">
       <h2>{player}</h2>
       <a
         :for={trade_card <- trade_cards}

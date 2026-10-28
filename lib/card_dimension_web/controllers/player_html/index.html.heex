@@ -1,14 +1,27 @@
+<style>
+.player-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+
+  .player-link {
+    display: block;
+    padding: 50px 20px;
+    border: 2px solid #333;
+    background: rgba(255, 255, 255, 0.5);
+    text-align: center;
+  }
+}
+</style>
+
 <Layouts.app flash={@flash}>
   <.header>
     Jogadores
   </.header>
-
-  <.table id="player" rows={@players} row_click={&JS.navigate(~p"/#{@game}/players/#{&1}")}>
-    <:col :let={trade} label="Description">{trade.nickname}</:col>
-    <:action :let={trade}>
-      <div class="sr-only">
-        <.link navigate={~p"/#{@game.code}/players/#{trade}"}>Show</.link>
-      </div>
-    </:action>
-  </.table>
+  
+  <div class="player-list">
+    <a class="player-link" href={~p"/#{@game.code}/players/#{player.id}"} :for={player <- @players}>
+      {player.nickname}
+    </a>
+  </div>
 </Layouts.app>

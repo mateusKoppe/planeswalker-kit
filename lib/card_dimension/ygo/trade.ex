@@ -1,16 +1,14 @@
 defmodule CardDimension.Ygo.Trade do
   import Ecto.Changeset
-  import Ecto.Query
   use Ecto.Schema
-  alias CardDimension.Repo
-  alias CardDimension.Ygo.{Trade, Card, TradeCard}
+  alias CardDimension.Ygo.{Card, TradeCard}
   alias CardDimension.Accounts.Player
 
   @derive {Jason.Encoder,
            only: [:id, :description, :player_creator, :player_target, :player_last_change, :cards]}
   schema "ygo_trades" do
     field :description
-    field :status
+    field :status, Ecto.Enum, values: [:draft, :open, :approved, :cancelled]
 
     belongs_to :player_creator, Player
     belongs_to :player_target, Player
@@ -36,25 +34,22 @@ defmodule CardDimension.Ygo.Trade do
       :player_last_change_id,
       :player_target_id
     ])
+    |> validate_status()
   end
 
-  def get_trades() do
-    from(Trade,
-      preload: [:player_creator, :player_target, :player_last_change, cards: :card_model],
-      order_by: [desc: :updated_at]
-    )
-    |> Repo.all()
-  end
+  def validate_status(changeset) do
+    player_changed? = get_change(changeset, :player_last_change_id) != nil
 
-  def get_open_trade_from(from: player_from_id, to: player_to_id) do
-    from(trade in Trade,
-      preload: [:cards],
-      where:
-        (trade.status == "open" or trade.status == "draft") and
-          ((trade.player_creator_id == ^player_from_id and trade.player_target_id == ^player_to_id) or
-             (trade.player_target_id == ^player_from_id and
-                trade.player_creator_id == ^player_to_id))
-    )
-    |> Repo.all()
+    case get_change(changeset, :status) do
+      :approved ->
+        if player_changed? do
+          changeset
+        else
+          add_error(changeset, :status, "This player cannot approve again")
+        end
+
+      _ ->
+        changeset
+    end
   end
 end

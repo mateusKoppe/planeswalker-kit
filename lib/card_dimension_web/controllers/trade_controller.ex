@@ -37,7 +37,6 @@ defmodule CardDimensionWeb.TradeController do
     end
   end
 
-  # TODO: The cards need a way to confirm its origin, so if the owner changes the history is preserved
   def show(conn, %{"id" => id}) do
     game = conn.assigns.game
 
@@ -50,25 +49,21 @@ defmodule CardDimensionWeb.TradeController do
     render(conn, :show, trade: trade, players_cards: players_cards)
   end
 
-  def edit(conn, %{"id" => id}) do
-    game = conn.assigns.game
-    trade = Trades.get_trade!(game, id)
-    changeset = game.change_trade(trade)
-    render(conn, :edit, trade: trade, changeset: changeset)
-  end
-
   def update(conn, %{"id" => id, "trade" => trade_params}) do
     game = conn.assigns.game
-    trade = game.get_trade!(id)
+    player = conn.assigns.current_scope.player
+    trade = Trades.get_trade!(game, id)
+
+    trade_params = Map.put(trade_params, "player_last_change_id", player.id)
 
     case Trades.update_trade(game, trade, trade_params) do
       {:ok, trade} ->
         conn
-        |> put_flash(:info, "Trade updated successfully.")
         |> redirect(to: ~p"/mtg/trades/#{trade}")
 
+## TODO: Handle Trade error
       {:error, %Ecto.Changeset{} = changeset} ->
-        render(conn, :edit, trade: trade, changeset: changeset)
+        json(conn, changeset: changeset)
     end
   end
 

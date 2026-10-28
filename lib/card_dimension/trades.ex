@@ -23,7 +23,7 @@ defmodule CardDimension.Trades do
     from(trade in game.trade_schema(),
       preload: [:cards],
       where:
-        (trade.status == "open" or trade.status == "draft") and
+        trade.status in [:open, :draft] and
           ((trade.player_creator_id == ^from_player_id and trade.player_target_id == ^to_player_id) or
              (trade.player_target_id == ^from_player_id and
                 trade.player_creator_id == ^to_player_id))
@@ -40,9 +40,32 @@ defmodule CardDimension.Trades do
 
   def update_trade(game, trade, attrs) do
     trade_schema = game.trade_schema()
+    card_schema = game.card_schema()
+    player_creator_id = trade.player_creator_id
+    player_target_id = trade.player_target_id
 
-    trade_schema.changeset(trade, attrs)
-    |> Repo.update()
+    Repo.transact(fn ->
+      trade =
+        trade_schema.changeset(trade, attrs)
+        |> Repo.update!()
+
+      if trade.status == :approved do
+        Enum.each(trade.trade_cards, fn trade_card ->
+          card = trade_card.card
+
+          card_schema.changeset(card, %{
+            player_id:
+              case card.player_id do
+                ^player_creator_id -> player_target_id
+                ^player_target_id -> player_creator_id
+              end
+          })
+          |> Repo.update!()
+        end)
+      end
+
+      {:ok, trade}
+    end)
   end
 
   def delete_trade(trade) do
