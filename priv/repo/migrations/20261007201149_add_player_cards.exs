@@ -9,8 +9,8 @@ defmodule CardDimension.Repo.Migrations.AddPlayerCards do
       add :card_model_id, references(:mtg_card_models, type: :string, on_delete: :delete_all),
         null: false
 
-      add :printed_at, :date, null: true
-      add :recycled_at, :date, null: true
+      add :printed_at, :utc_datetime, null: true
+      add :recycled_at, :utc_datetime, null: true
 
       timestamps()
     end

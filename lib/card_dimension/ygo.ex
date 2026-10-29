@@ -35,6 +35,7 @@ defmodule CardDimension.Ygo do
               ## Some sets have invalid set-codes, like Europe Magic Ruler
               if Map.has_key?(change_set.changes, :id), do: Repo.insert!(change_set)
             end)
+            |> Enum.reject(& is_nil(&1))
 
           {:ok, {set, cards}}
         end)

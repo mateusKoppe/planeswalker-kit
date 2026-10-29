@@ -13,6 +13,22 @@ defmodule CardDimensionWeb.Components.CardComponents do
     "/#{game.code}/#{if player, do: "players/#{player.id}/"}cards/#{card.id}"
   end
 
+  def card_trade_link(%CardDimension.Mtg.Card{}, trade) do
+    ~p"/mtg/trades/#{trade.id}"
+  end
+
+  def card_trade_link(%CardDimension.Ygo.Card{}, trade) do
+    ~p"/ygo/trades/#{trade.id}"
+  end
+
+  def card_image_src(%CardDimension.Ygo.CardModel{ygo_id: ygo_id}) do
+    "/images/cache/ygo/#{ygo_id}.jpg"
+  end
+
+  def format_date(date) do
+    "#{Integer.to_string(date.day) |> String.pad_leading(2, "0")}/#{Integer.to_string(date.month) |> String.pad_leading(2, "0")}/#{date.year}"
+  end
+
   attr :player, :integer, default: nil
 
   def card_list(assigns) do
@@ -28,6 +44,33 @@ defmodule CardDimensionWeb.Components.CardComponents do
         </a>
       <% end %>
     </div>
+    """
+  end
+
+  def card_history(assigns) do
+    card = assigns.card
+
+    history =
+      [
+        {card.inserted_at, "Adicionada na dimensão."}
+        | if(card.printed_at, do: [{card.printed_at, "Obtida fisicamente."}], else: [])
+      ]
+      |> Enum.concat(
+        Enum.map(card.trades, fn trade ->
+          {trade.updated_at,
+           ~H"Trocada em <a href={card_trade_link(card, trade)}>{trade.description}</a>"}
+        end)
+      )
+      |> Enum.sort(fn {date_a, _}, {date_b, _} -> Date.after?(date_a, date_b) end)
+
+    assigns = %{history: history}
+
+    ~H"""
+    <ul class="card-history">
+      <li :for={{date, description} <- @history}>
+        <small>{format_date(date)} - {description}</small>
+      </li>
+    </ul>
     """
   end
 end

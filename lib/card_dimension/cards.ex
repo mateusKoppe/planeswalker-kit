@@ -3,7 +3,21 @@ defmodule CardDimension.Cards do
   alias CardDimension.Repo
 
   def get!(game, id), do: Repo.get!(game.card_schema, id)
-  def get_model!(game, id), do: Repo.get!(from(c in game.card_model_schema, preload: [cards: [:trades]]), id)
+
+  def get_model!(game, id) do
+    cards_query =
+      from(card in game.card_schema,
+        order_by: [desc: card.inserted_at],
+        preload: :trades
+      )
+
+    Repo.get!(
+      from(model in game.card_model_schema,
+        preload: [cards: ^cards_query]
+      ),
+      id
+    )
+  end
 
   def list(game, filter \\ %{}) do
     from(card in game.card_schema,
@@ -54,13 +68,19 @@ defmodule CardDimension.Cards do
   end
 
   def list_player_copies(game, player_id, card_id) do
-    from(model in game.card_model_schema,
-      join: card in assoc(model, :cards),
-      preload: [cards: {card, [:trades]}],
-      where: card.player_id == ^player_id,
-      order_by: card.inserted_at
+    cards_query =
+      from(card in game.card_schema,
+        order_by: [desc: card.inserted_at],
+        preload: :trades,
+        where: card.player_id == ^player_id
+      )
+
+    Repo.get!(
+      from(model in game.card_model_schema,
+        preload: [cards: ^cards_query]
+      ),
+      card_id
     )
-    |> Repo.get(card_id)
   end
 
   def from_product(game, product_code) do

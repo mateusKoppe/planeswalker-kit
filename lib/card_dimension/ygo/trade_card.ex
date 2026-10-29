@@ -9,7 +9,7 @@ defmodule CardDimension.Ygo.TradeCard do
     belongs_to :card, Card, type: :string
     belongs_to :from_player, CardDimension.Accounts.Player
 
-    timestamps(type: :utc_datetime)
+    timestamps()
   end
 
   @doc false

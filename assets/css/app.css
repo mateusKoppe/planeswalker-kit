@@ -47,6 +47,21 @@ body {
   }
 }
 
+.card-copies-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+
+  .info-box {
+    margin: 0;
+  }
+}
+
+.card-history {
+  padding: 0;
+  margin: 5px 0;
+  list-style: none;
+}
 
 .info-box {
   background-color: rgba(255, 255, 255, 0.5);

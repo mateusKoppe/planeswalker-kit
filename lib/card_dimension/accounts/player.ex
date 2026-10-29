@@ -14,7 +14,7 @@ defmodule CardDimension.Accounts.Player do
     has_many :ygo_cards, CardDimension.Ygo.Card
     has_many :mtg_cards, CardDimension.Mtg.Card
 
-    timestamps(type: :utc_datetime)
+    timestamps()
   end
 
   @doc """

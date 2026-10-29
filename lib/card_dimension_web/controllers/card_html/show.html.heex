@@ -116,13 +116,16 @@
     <a href={"/#{@game.code}/trades/#{@trade.id}"}>{@trade.description}</a>
   </div>
 
-  <h2>Cópias</h2>
-  <%= for card <- @model.cards do %>
-    <div class="info-box">
-      {card.id} Adicionada em: {@model.inserted_at}
-      <%= for trade <- card.trades do %>
-        {trade.description}
-      <% end %>
+  <h2 class="title" style="text-align: center">Cópias</h2>
+  <div class="card-copies-list">
+    <div :for={card <- @model.cards} class="info-box">
+      {card.id} <small :if={card.printed_at}> - Impressa</small>
+
+      <.card_history card={card} />
+
+      <%!-- <%= for trade <- card.trades do %> --%>
+      <%!--   {trade.description} --%>
+      <%!-- <% end %> --%>
 
       <div :if={@trade}>
         <%= if (Enum.any?(@trade.cards, & &1.id == card.id)) do %>
@@ -149,5 +152,5 @@
         <% end %>
       </div>
     </div>
-  <% end %>
+  </div>
 </main>
