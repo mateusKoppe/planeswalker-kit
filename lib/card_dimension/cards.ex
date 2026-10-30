@@ -8,6 +8,7 @@ defmodule CardDimension.Cards do
     cards_query =
       from(card in game.card_schema,
         order_by: [desc: card.inserted_at],
+        where: is_nil(card.recycled_at),
         preload: :trades
       )
 
@@ -24,6 +25,7 @@ defmodule CardDimension.Cards do
       join: model in assoc(card, :card_model),
       join: product in assoc(model, :product),
       order_by: [desc: card.inserted_at, desc: product.released_at, asc: model.id],
+      where: is_nil(card.recycled_at),
       group_by: [model.id],
       select: {model, count(card.id)}
     )
@@ -42,6 +44,12 @@ defmodule CardDimension.Cards do
                 dynamic(
                   [card, model],
                   fragment("lower(?) like lower(?)", model.typeline, ^"%#{value}%")
+                )
+
+              x when x in ["printed"] ->
+                dynamic(
+                  [card, model],
+                  not is_nil(card.printed_at) == ^value
                 )
 
               x when x in ["color"] ->

@@ -16,7 +16,7 @@
     <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
 
     <select name="filter[type]">
-      <option value="">ALL</option>
+      <option value="">Todos os tipos</option>
       <option
         :for={type <- ["artifact", "creature", "enchantment", "instant", "land", "sorcery"]}
         value={type}
@@ -27,7 +27,7 @@
     </select>
 
     <select name="filter[color]">
-      <option value="">ALL</option>
+      <option value="">Todas as cores</option>
       <option
         :for={
           {label, value} <- [
@@ -46,7 +46,7 @@
     </select>
 
     <select name="filter[rarity]">
-      <option value="">ALL</option>
+      <option value="">Todas as raridades</option>
       <option
         :for={{value, rarity} <- [{1, "common"}, {2, "uncommon"}, {3, "rare"}]}
         value={value}
@@ -56,6 +56,12 @@
       </option>
     </select>
 
+    <select name="filter[printed]">
+      <option value="">Impressas e Virtuais</option>
+      <option selected={@filter["printed"] == "true"} value="true">Impressas</option>
+      <option selected={@filter["printed"] == "false"} value="false">Virtuais</option>
+    </select>
+
     <button>Filtrar</button>
   </form>
 
@@ -63,17 +69,26 @@
     <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
     <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
     <select name="filter[attribute]">
-      <option value="">ALL</option>
+      <option value="">Todos atributos</option>
       <option
-        :for={atr <- ["EARTH", "FIRE", "DARK", "LIGHT", "WATER", "WIND"]}
-        value={atr}
-        selected={atr == @filter["attribute"]}
+        :for={
+          {label, value} <- [
+            {"Terra", "EARTH"},
+            {"Fogo", "FIRE"},
+            {"Trevas", "DARK"},
+            {"Luz", "LIGHT"},
+            {"Agua", "WATER"},
+            {"Vento", "WIND"}
+          ]
+        }
+        value={value}
+        selected={value == @filter["attribute"]}
       >
-        {atr}
+        {label}
       </option>
     </select>
     <select name="filter[frame_type]">
-      <option value="">ALL</option>
+      <option value="">Todos frames</option>
       <option
         :for={frame_type <- ["effect", "fusion", "normal", "ritual", "spell", "trap"]}
         value={frame_type}
@@ -84,7 +99,7 @@
     </select>
 
     <select name="filter[race]">
-      <option value="">ALL</option>
+      <option value="">Todas tipos</option>
       <option
         :for={
           race <- [
