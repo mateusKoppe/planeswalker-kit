@@ -273,7 +273,7 @@ defmodule CardDimensionWeb.PlayerAuth do
       conn
     else
       conn
-      |> put_flash(:error, "You must log in to access this page.")
+      |> put_flash(:error, "É preciso logar para acessar essa página")
       |> maybe_store_return_to()
       |> redirect(to: ~p"/players/log-in")
       |> halt()

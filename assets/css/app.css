@@ -24,6 +24,13 @@ body {
   }
 }
 
+.flash-group {
+  margin: 10px 0;
+  background-color: rgba(255, 255, 255, 0.3);
+  border: 2px solid #000000b0;
+  padding: 1px 5px;
+}
+
 .card {
   margin: 0;
   position: relative;

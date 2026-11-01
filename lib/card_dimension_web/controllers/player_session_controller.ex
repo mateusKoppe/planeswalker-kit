@@ -12,36 +12,19 @@ defmodule CardDimensionWeb.PlayerSessionController do
     create(conn, params, "Welcome back!")
   end
 
-  # magic link login
-  defp create(conn, %{"player" => %{"token" => token} = player_params}, info) do
-    case Accounts.login_player_by_magic_link(token) do
-      {:ok, {player, tokens_to_disconnect}} ->
-        PlayerAuth.disconnect_sessions(tokens_to_disconnect)
-
-        conn
-        |> put_flash(:info, info)
-        |> PlayerAuth.log_in_player(player, player_params)
-
-      _ ->
-        conn
-        |> put_flash(:error, "The link is invalid or it has expired.")
-        |> redirect(to: ~p"/players/log-in")
-    end
-  end
-
   # email + password login
   defp create(conn, %{"player" => player_params}, info) do
-    %{"email" => email, "password" => password} = player_params
+    %{"nickname" => nickname, "password" => password} = player_params
 
-    if player = Accounts.get_player_by_email_and_password(email, password) do
+    if player = Accounts.get_player_by_nickname_and_password(nickname, password) do
       conn
       |> put_flash(:info, info)
       |> PlayerAuth.log_in_player(player, player_params)
     else
       # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
       conn
-      |> put_flash(:error, "Invalid email or password")
-      |> put_flash(:email, String.slice(email, 0, 160))
+      |> put_flash(:error, "Login invalido")
+      |> put_flash(:nickname, String.slice(nickname, 0, 160))
       |> redirect(to: ~p"/players/log-in")
     end
   end

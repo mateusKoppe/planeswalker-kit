@@ -26,26 +26,25 @@ defmodule CardDimension.Accounts do
     Repo.get_by(Player, email: email)
   end
 
-
   def list_players() do
     Repo.all(Player)
   end
 
   @doc """
-  Gets a player by email and password.
+  Gets a player by nickname and password.
 
   ## Examples
 
-      iex> get_player_by_email_and_password("foo@example.com", "correct_password")
+      iex> get_player_by_nickname_and_password("foo@example.com", "correct_password")
       %Player{}
 
-      iex> get_player_by_email_and_password("foo@example.com", "invalid_password")
+      iex> get_player_by_nickname_and_password("foo@example.com", "invalid_password")
       nil
 
   """
-  def get_player_by_email_and_password(email, password)
-      when is_binary(email) and is_binary(password) do
-    player = Repo.get_by(Player, email: email)
+  def get_player_by_nickname_and_password(nickname, password)
+      when is_binary(nickname) and is_binary(password) do
+    player = Repo.get_by(Player, nickname: nickname)
     if Player.valid_password?(player, password), do: player
   end
 
@@ -260,9 +259,14 @@ defmodule CardDimension.Accounts do
       {:ok, %{to: ..., body: ...}}
 
   """
-  def deliver_player_update_email_instructions(%Player{} = player, current_email, update_email_url_fun)
+  def deliver_player_update_email_instructions(
+        %Player{} = player,
+        current_email,
+        update_email_url_fun
+      )
       when is_function(update_email_url_fun, 1) do
-    {encoded_token, player_token} = PlayerToken.build_email_token(player, "change:#{current_email}")
+    {encoded_token, player_token} =
+      PlayerToken.build_email_token(player, "change:#{current_email}")
 
     Repo.insert!(player_token)
     PlayerNotifier.deliver_update_email_instructions(player, update_email_url_fun.(encoded_token))
@@ -293,7 +297,9 @@ defmodule CardDimension.Accounts do
       with {:ok, player} <- Repo.update(changeset) do
         tokens_to_expire = Repo.all_by(PlayerToken, player_id: player.id)
 
-        Repo.delete_all(from(t in PlayerToken, where: t.id in ^Enum.map(tokens_to_expire, & &1.id)))
+        Repo.delete_all(
+          from(t in PlayerToken, where: t.id in ^Enum.map(tokens_to_expire, & &1.id))
+        )
 
         {:ok, {player, tokens_to_expire}}
       end

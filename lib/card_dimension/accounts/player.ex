@@ -31,8 +31,7 @@ defmodule CardDimension.Accounts.Player do
   def registration_changeset(player, attrs, opts \\ []) do
     response =
       player
-      |> cast(attrs, [:email, :nickname])
-      |> validate_email(opts)
+      |> cast(attrs, [:nickname, :nickname])
 
     response
   end
