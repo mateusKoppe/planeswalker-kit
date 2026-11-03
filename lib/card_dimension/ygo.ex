@@ -14,6 +14,8 @@ defmodule CardDimension.Ygo do
   def trade_card_schema, do: CardDimension.Ygo.TradeCard
   def card_schema, do: CardDimension.Ygo.Card
   def card_model_schema, do: CardDimension.Ygo.CardModel
+  def deck_schema, do: CardDimension.Ygo.Deck
+  def deck_card_schema, do: CardDimension.Ygo.DeckCard
 
   def save_set(set_name, type) do
     with {:ok, res_info} <- Api.get_sets_info(),

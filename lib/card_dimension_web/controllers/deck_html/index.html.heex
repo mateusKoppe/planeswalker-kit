@@ -1,0 +1,34 @@
+<style>
+  .deck-list {
+    margin: 20px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    .deck {
+      padding: 25px 10px;
+      text-align: center;
+      background-color: rgba(255, 255, 255, 0.6);
+      border: 2px solid #333;
+    }
+  }
+</style>
+
+<Layouts.app flash={@flash}>
+  <.header>
+    Decks
+    <:actions>
+      <.button href={~p"/#{@game.code}/decks/new"}>
+        <.icon name="hero-plus" /> New Deck
+      </.button>
+    </:actions>
+  </.header>
+
+
+  <div class="deck-list">
+    <a :for={deck <- @decks} href={~p"/#{@game.code}/decks/#{deck.id}"}>
+      <div class="deck">
+        {deck.name}
+      </div>
+    </a>
+  </div>
+</Layouts.app>

@@ -8,10 +8,19 @@
 </style>
 
 <main id="listSetCards">
-  <h1 :if={@from_player}>Cartas do {@from_player.nickname}</h1>
-  <h1 :if={!@from_player}>Cartas de {@game.name}</h1>
+  <h1>
+    {cond do
+      @action["type"] == "add-to-deck" -> "Adicionando cartas ao Deck"
+      @from_player -> "Cartas do #{@from_player.nickname}"
+      true -> "Cartas de #{@game.name}"
+    end}
+  </h1>
 
+  
+  <%!-- TODO: Improve forms code --%>
   <form :if={@game.code == :mtg} class="filter-form">
+    <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
+
     <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
     <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
 
@@ -66,6 +75,7 @@
   </form>
 
   <form :if={@game.code == :ygo} class="filter-form">
+    <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
     <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
     <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
     <select name="filter[attribute]">
@@ -146,5 +156,10 @@
   <%!--   <div class="bar" style="width: 8%"> <%= ownedPercentage %>% </div> --%>
   <%!-- </div> --%>
 
-  <.card_list game={@game} player={@from_player} cards={@cards} />
+  <form action={@action["to"]} method="post">
+    <button>Adicionar cartas selecionadas</button>
+    <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+    <input type="hidden" name="_method" value="put">
+    <.card_list game={@game} action={@action} player={@from_player} cards={@cards} />
+  </form>
 </main>

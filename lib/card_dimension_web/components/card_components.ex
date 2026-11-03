@@ -35,9 +35,9 @@ defmodule CardDimensionWeb.Components.CardComponents do
     ~H"""
     <div class="card-list">
       <%= for {card, amount} <- @cards do %>
-        <%!-- <a href={"/#{@game.code}/players/#{@from_player.id}/cards/#{card.id}"}> --%>
         <a href={card_link(%{card: card, player: @player, game: @game})}>
           <figure class="card">
+            <input name={"cards[#{card.id}]"} type="checkbox" />
             <img alt={card.name} src={card_image_src(card)} loading="lazy" />
             <span class="amount">{amount}</span>
           </figure>

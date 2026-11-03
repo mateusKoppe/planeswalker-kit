@@ -1,0 +1,29 @@
+<Layouts.app flash={@flash}>
+  <h1>
+    {@deck.name}
+  </h1>
+
+  <div>
+    <a href={~p"/#{@game.code}/decks"}>
+      Voltar
+    </a>
+    <a href={~p"/#{@game.code}/decks/#{@deck}/edit?return_to=show"}>
+      Editar Deck
+    </a>
+    <a href={
+      "/#{@game.code}/players/#{@deck.player_id}?action[type]=add-to-deck&action[to]=\/#{@game.code}\/decks\/#{@deck.id}\/update-cards&action[deck]=#{@deck.id}"
+    }>
+      Adicionar Cartas
+    </a>
+  </div>
+
+  <p :if={@deck.description}>{@deck.description}</p>
+
+  <div class="card-list">
+    <a :for={card <- @deck.deck_cards}>
+      <figure class="card">
+        <img alt={card.name} src={card_image_src(card)} loading="lazy" />
+      </figure>
+    </a>
+  </div>
+</Layouts.app>

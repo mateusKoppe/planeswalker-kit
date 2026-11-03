@@ -5,6 +5,8 @@ defmodule CardDimensionWeb.CardController do
 
   def index(conn, params) do
     game = conn.assigns.game
+    
+    action = Map.get(params, "action", %{})
 
     filter =
       Map.get(params, "filter", %{})
@@ -17,7 +19,8 @@ defmodule CardDimensionWeb.CardController do
     |> render(:list,
       cards: cards,
       from_player: nil,
-      filter: filter
+      filter: filter,
+      action: action
     )
   end
 

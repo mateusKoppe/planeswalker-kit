@@ -1,0 +1,12 @@
+<Layouts.app flash={@flash}>
+  <.header>
+    Edit Deck {@deck.id}
+    <:subtitle>Use this form to manage deck records in your database.</:subtitle>
+  </.header>
+
+  <.deck_form
+    changeset={@changeset}
+    action={~p"/#{@game.code}/decks/#{@deck}"}
+    return_to={~p"/#{@game.code}/decks"}
+  />
+</Layouts.app>

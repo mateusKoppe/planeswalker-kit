@@ -13,6 +13,8 @@ defmodule CardDimension.Mtg do
   def trade_card_schema, do: CardDimension.Mtg.TradeCard
   def card_schema, do: CardDimension.Mtg.Card
   def card_model_schema, do: CardDimension.Mtg.CardModel
+  def deck_schema, do: CardDimension.Mtg.Deck
+  def deck_card_schema, do: CardDimension.Mtg.DeckCard
 
   def save_set(set_code) do
     with {:ok, res_set} <- Api.get_set_info(set_code) do
