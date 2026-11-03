@@ -37,7 +37,11 @@ defmodule CardDimensionWeb.Components.CardComponents do
       <%= for {card, amount} <- @cards do %>
         <a href={card_link(%{card: card, player: @player, game: @game})}>
           <figure class="card">
-            <input name={"cards[#{card.id}]"} type="checkbox" />
+            <input
+              :if={@action["type"] in ["add-to-deck"]}
+              name={"cards[#{card.id}]"}
+              type="checkbox"
+            />
             <img alt={card.name} src={card_image_src(card)} loading="lazy" />
             <span class="amount">{amount}</span>
           </figure>

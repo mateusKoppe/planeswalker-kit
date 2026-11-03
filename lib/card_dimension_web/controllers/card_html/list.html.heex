@@ -16,7 +16,6 @@
     end}
   </h1>
 
-  
   <%!-- TODO: Improve forms code --%>
   <form :if={@game.code == :mtg} class="filter-form">
     <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
@@ -157,9 +156,13 @@
   <%!-- </div> --%>
 
   <form action={@action["to"]} method="post">
-    <button>Adicionar cartas selecionadas</button>
+    <a
+      :if={@action["type"] in ["add-to-deck"]}
+      href={"/#{@game.code}/decks/#{@action["deck"]}"}
+    >Voltar para deck</a>
+    <button :if={@action["type"] in ["add-to-deck"]}>Adicionar cartas selecionadas</button>
     <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
-    <input type="hidden" name="_method" value="put">
+    <input type="hidden" name="_method" value="put" />
     <.card_list game={@game} action={@action} player={@from_player} cards={@cards} />
   </form>
 </main>
