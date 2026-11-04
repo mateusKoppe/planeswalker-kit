@@ -63,7 +63,7 @@ defmodule CardDimensionWeb.DeckController do
       {:ok, deck} ->
         conn
         |> put_flash(:info, "Deck updated successfully.")
-        |> redirect(to: "/#{game.code()}/decks/#{deck}")
+        |> redirect(to: "/#{game.code()}/decks/#{deck.id}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :edit, deck: deck, changeset: changeset)
