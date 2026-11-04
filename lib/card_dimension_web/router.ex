@@ -87,11 +87,12 @@ defmodule CardDimensionWeb.Router do
       pipe_through [:ygo_layout, :player_profile]
 
       get "/players", PlayerController, :index
-
       scope "/players/:player" do
-        get "/", PlayerController, :show
-        get "/cards", PlayerController, :show
-        get "/cards/:card", PlayerController, :show_card
+        get "/", CardController, :index
+        get "/cards", CardController, :index
+        get "/cards/:card", CardController, :show
+        resources "/trades", TradeController, except: [:delete]
+        resources "/decks", DeckController
       end
 
       get "/", GameController, :index
@@ -111,11 +112,12 @@ defmodule CardDimensionWeb.Router do
       pipe_through [:mtg_layout, :player_profile]
 
       get "/players", PlayerController, :index
-
       scope "/players/:player" do
-        get "/", PlayerController, :show
-        get "/cards", PlayerController, :show
-        get "/cards/:card", PlayerController, :show_card
+        get "/", CardController, :index
+        get "/cards", CardController, :index
+        get "/cards/:card", CardController, :show
+        resources "/trades", TradeController, except: [:delete]
+        resources "/decks", DeckController
       end
 
       get "/", GameController, :index

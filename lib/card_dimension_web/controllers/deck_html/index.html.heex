@@ -28,7 +28,7 @@
   </h1>
 
   <div class="deck-list">
-    <a :for={deck <- @decks} href={~p"/#{@game.code}/decks/#{deck.id}"}>
+    <a :for={deck <- @decks} href={~p"/#{@game.code}/players/#{deck.player_id}/decks/#{deck.id}"}>
       <div class="deck">
         <div>
           {deck.name}

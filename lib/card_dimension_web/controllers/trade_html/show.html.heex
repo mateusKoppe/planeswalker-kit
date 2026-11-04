@@ -11,6 +11,12 @@
       padding: 10px 5px;
     }
   }
+
+  @media screen and (width < 920px) {
+    .players-trades {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 
 <Layouts.app flash={@flash}>

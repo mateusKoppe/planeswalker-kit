@@ -14,10 +14,23 @@
 
     .card-image-box {
       figure {
-        margin: 0;
+        margin: 0 auto;
+        max-width: 330px;
       }
       img {
         width: 100%;
+      }
+    }
+  }
+
+  @media screen and (width < 920px) {
+    #card-info {
+      .info-container {
+        grid-template-columns: 1fr;
+      }
+
+      .card-image-box {
+        order: 2
       }
     }
   }

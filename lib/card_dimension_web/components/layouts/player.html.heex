@@ -10,13 +10,13 @@
         <.link href={~p"/#{@game.code}/players/#{@player_profile.id}"}>{@player_profile.nickname}</.link>
       </li>
       <li>
-        <.link href={~p"/#{@game.code}/players/#{@player_profile.id}"}>Cartas</.link>
+        <.link href={~p"/#{@game.code}/players/#{@player_profile.id}/cards"}>Cartas</.link>
       </li>
       <li>
-        <.link href={~p"/#{@game.code}/trades"}>Trocas</.link>
+        <.link href={~p"/#{@game.code}/players/#{@player_profile.id}/trades"}>Trocas</.link>
       </li>
       <li>
-        <.link href={~p"/#{@game.code}/decks"}>Decks</.link>
+        <.link href={~p"/#{@game.code}/players/#{@player_profile.id}/decks"}>Decks</.link>
       </li>
       <li>
         <.link href={~p"/#{@game.code}/players"}>Jogadores</.link>

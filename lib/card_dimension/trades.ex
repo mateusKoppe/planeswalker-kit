@@ -4,8 +4,17 @@ defmodule CardDimension.Trades do
 
   def list_trades(game) do
     from(game.trade_schema(),
-      preload: [:player_creator, :player_target, :player_last_change, cards: :card_model],
+      preload: [:player_creator, :player_target, :player_last_change, trade_cards: [card: :card_model]],
       order_by: [desc: :updated_at]
+    )
+    |> Repo.all()
+  end
+
+  def list_player_trades(game, player) do
+    from(trade in game.trade_schema(),
+      preload: [:player_creator, :player_target, :player_last_change, trade_cards: [card: :card_model]],
+      order_by: [desc: :updated_at],
+      where: trade.player_creator_id == ^player.id or trade.player_target_id == ^player.id
     )
     |> Repo.all()
   end

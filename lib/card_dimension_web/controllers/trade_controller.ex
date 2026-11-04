@@ -5,7 +5,13 @@ defmodule CardDimensionWeb.TradeController do
 
   def index(conn, _params) do
     game = conn.assigns.game
-    trades = Trades.list_trades(game)
+
+    trades =
+      with player_profile when not is_nil(player_profile) <- conn.assigns.player_profile do
+        Trades.list_player_trades(game, player_profile)
+      else
+        nil -> Trades.list_trades(game)
+      end
 
     conn
     |> render(:index, trades: trades)
@@ -61,7 +67,7 @@ defmodule CardDimensionWeb.TradeController do
         conn
         |> redirect(to: ~p"/mtg/trades/#{trade}")
 
-## TODO: Handle Trade error
+      ## TODO: Handle Trade error
       {:error, %Ecto.Changeset{} = changeset} ->
         json(conn, changeset: changeset)
     end

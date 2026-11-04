@@ -150,6 +150,13 @@ body {
   }
 }
 
+@media screen and (width < 720px) {
+.card-copies-list {
+  grid-template-columns: 1fr;
+}
+
+}
+
 .card-history {
   padding: 0;
   margin: 5px 0;

@@ -1,22 +1,65 @@
+<style>
+  .trade {
+    background-color: rgba(230, 230, 230, .5);
+    border: 2px solid #666;
+    padding: 10px;
+    margin: 10px 0;
+
+    .trade-title {
+      display: inline;
+    }
+  }
+
+  .trade-players {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+
+    .player {
+      margin: 5px;
+      padding: 5px;
+      border: 2px solid #666;
+    }
+  }
+
+  @media screen and (width < 720px) {
+    .trade-players {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
 <Layouts.app flash={@flash}>
   <.header>
     Trocas
   </.header>
 
-  <table class="resource-table">
-    <tr>
-      <th>Descrição</th>
-      <th>Jogadores</th>
-      <th>Status</th>
-      <th>Data</th>
-      <th>Ações</th>
-    </tr>
-    <tr :for={trade <- @trades}>
-      <td>{trade.description}</td>
-      <td>{trade.player_creator.nickname}, {trade.player_target.nickname}</td>
-      <td>{trade.status}</td>
-      <td>{trade.updated_at}</td>
-      <td><a href={"/#{@game.code}/trades/#{trade.id}"}>Abrir</a></td>
-    </tr>
-  </table>
+  <div>
+    <div :for={trade <- @trades} class="trade">
+      <p>
+        <a href={"trades/#{trade.id}"}><h2 class="trade-title">{trade.description}</h2></a>
+        ({trade.status}) - {trade.updated_at}
+      </p>
+      <div class="trade-players">
+        <div class="player">
+          <h4>{trade.player_creator.nickname}</h4>
+          <img
+            :for={trade_card <- trade.trade_cards}
+            :if={trade_card.from_player_id == trade.player_creator.id}
+            width="120"
+            src={card_image_src(trade_card.card.card_model)}
+          />
+        </div>
+        <div class="player">
+          <h4>{trade.player_target.nickname}</h4>
+          <img
+            :for={trade_card <- trade.trade_cards}
+            :if={trade_card.from_player_id == trade.player_target.id}
+            width="120"
+            src={card_image_src(trade_card.card.card_model)}
+          />
+        </div>
+      </div>
+    </div>
+  </div>
 </Layouts.app>
