@@ -26,7 +26,7 @@ defmodule CardDimensionWeb.DeckController do
       {:ok, deck} ->
         conn
         |> put_flash(:info, "Deck created successfully.")
-        |> redirect(to: ~p"/#{game.code}/decks/#{deck}")
+        |> redirect(to: "/#{game.code()}/decks/#{deck.id}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :new, changeset: changeset)
@@ -63,7 +63,7 @@ defmodule CardDimensionWeb.DeckController do
       {:ok, deck} ->
         conn
         |> put_flash(:info, "Deck updated successfully.")
-        |> redirect(to: ~p"/#{game.code}/decks/#{deck}")
+        |> redirect(to: "/#{game.code()}/decks/#{deck}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
         render(conn, :edit, deck: deck, changeset: changeset)
@@ -77,7 +77,7 @@ defmodule CardDimensionWeb.DeckController do
 
     conn
     |> put_flash(:info, "Deck deleted successfully.")
-    |> redirect(to: ~p"/#{game.code}/decks")
+    |> redirect(to: "/#{game.code()}/decks")
   end
 
   def add_cards(conn, %{"deck" => deck_id, "cards" => cards}) do
@@ -86,18 +86,18 @@ defmodule CardDimensionWeb.DeckController do
 
     cards =
       Enum.map(cards, fn {card_id, _} ->
-        struct(game.card_model_schema, %{id: card_id})
+        struct(game.card_model_schema(), %{id: card_id})
       end)
 
     Decks.add_cards(game, deck, cards)
 
     conn
-    |> redirect(to: ~p"/#{game.code}/decks/#{deck.id}")
+    |> redirect(to: "/#{game.code()}/decks/#{deck.id}")
   end
 
   def update_cards(conn, %{"deck" => deck_id, "cards" => cards}) do
     game = conn.assigns.game
-    deck_card_schema = game.deck_card_schema
+    deck_card_schema = game.deck_card_schema()
 
     Enum.map(cards, fn {id, attrs} ->
       Decks.get_deck_card!(game, deck_id, id)
@@ -106,7 +106,7 @@ defmodule CardDimensionWeb.DeckController do
     end)
 
     conn
-    |> redirect(to: ~p"/#{game.code}/decks/#{deck_id}/edit")
+    |> redirect(to: "/#{game.code()}/decks/#{deck_id}/edit")
   end
 
   def delete_card(conn, %{"deck" => deck_id, "card" => card_id}) do
@@ -117,6 +117,6 @@ defmodule CardDimensionWeb.DeckController do
     {:ok, _deck} = Decks.delete_card(deck_card)
 
     conn
-    |> redirect(to: ~p"/#{game.code}/decks/#{deck_id}/edit")
+    |> redirect(to: "/#{game.code()}/decks/#{deck_id}/edit")
   end
 end

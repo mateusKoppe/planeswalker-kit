@@ -3,7 +3,7 @@ defmodule CardDimension.Ygo.CardModel do
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Ygo.{CardModel, Product, Card, Api}
+  alias CardDimension.Ygo.{CardModel, Product, Card}
 
   @derive {Jason.Encoder,
            only: [

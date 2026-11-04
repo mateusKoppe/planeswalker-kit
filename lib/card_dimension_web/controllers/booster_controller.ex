@@ -10,7 +10,6 @@ defmodule CardDimensionWeb.BoosterController do
   end
 
   def show_booster(conn, params) do
-    player = conn.assigns.current_scope.player
     token = Map.get(params, "token")
 
     with {:token, token} when not is_nil(token) <- {:token, token},

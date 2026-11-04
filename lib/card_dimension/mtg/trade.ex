@@ -1,6 +1,5 @@
 defmodule CardDimension.Mtg.Trade do
   import Ecto.Changeset
-  import Ecto.Query
   use Ecto.Schema
   alias CardDimension.Mtg.{Card, TradeCard}
   alias CardDimension.Accounts.Player

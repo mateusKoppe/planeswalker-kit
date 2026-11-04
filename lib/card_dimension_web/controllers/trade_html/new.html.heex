@@ -4,5 +4,5 @@
     <:subtitle>Use this form to manage trade records in your database.</:subtitle>
   </.header>
 
-  <.trade_form changeset={@changeset} action={~p"/#{@game}/trades"} return_to={~p"/mtg/trades"} />
+  <.trade_form changeset={@changeset} action={"/#{@game}/trades"} return_to={"/#{@game}/trades"} />
 </Layouts.app>

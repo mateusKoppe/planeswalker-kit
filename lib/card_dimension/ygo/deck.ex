@@ -1,7 +1,7 @@
 defmodule CardDimension.Ygo.Deck do
   import Ecto.Changeset
   use Ecto.Schema
-  alias CardDimension.Ygo.{Card, DeckCard, CardModel}
+  alias CardDimension.Ygo.{DeckCard, CardModel}
   alias CardDimension.Accounts.Player
 
   @derive {Jason.Encoder, only: [:id, :name, :description, :player_id]}

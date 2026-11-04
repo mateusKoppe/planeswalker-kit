@@ -5,8 +5,8 @@
 
   <.deck_form
     changeset={@changeset}
-    action={~p"/#{@game.code}/decks/#{@deck}"}
-    return_to={~p"/#{@game.code}/decks"}
+    action={"/#{@game.code()}/decks/#{@deck}"}
+    return_to={"/#{@game.code()}/decks"}
   />
 
   <div :for={type <- [:main, :extra, :side, :maybe]}>
@@ -17,7 +17,7 @@
           <img alt={card.card_model.name} src={card_image_src(card.card_model)} loading="lazy" />
         </figure>
         <div style="display: flex">
-          <form action={"/#{@game.code}/decks/#{@deck.id}/update-cards"} method="post">
+          <form action={"/#{@game.code()}/decks/#{@deck.id}/update-cards"} method="post">
             <input type="hidden" name="_method" value="put" />
             <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
             <select name={"cards[#{card.id}][type]"}>
@@ -39,7 +39,7 @@
             <button>Salvar</button>
           </form>
         </div>
-        <form action={"/#{@game.code}/decks/#{@deck.id}/delete-cards/#{card.id}"} method="post">
+        <form action={"/#{@game.code()}/decks/#{@deck.id}/delete-cards/#{card.id}"} method="post">
           <input type="hidden" name="_method" value="delete" />
           <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
           <button>Remover</button>

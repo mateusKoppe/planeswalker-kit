@@ -1,6 +1,6 @@
 defmodule CardDimension.Mtg.Collection do
   alias CardDimension.Repo
-  alias CardDimension.Mtg.{Collection, CardModel, Pack, BoosterPackToken}
+  alias CardDimension.Mtg.{Pack, BoosterPackToken}
 
   def generate_card_local_id() do
     pool = Enum.concat([?A..?Z, ?0..?9])

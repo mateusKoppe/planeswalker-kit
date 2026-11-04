@@ -60,7 +60,7 @@
       </div>
       <div class="info-box">
         <div :if={@player}>
-          De: <a href={"/#{@game.code}/players/#{@player.id}"}>{@player.nickname}</a>
+          De: <a href={"/#{@game.code()}/players/#{@player.id}"}>{@player.nickname}</a>
         </div>
         <hr />
         <%= case @model do %>
@@ -111,12 +111,12 @@
 
   <div :if={is_nil(@trade) and not @card_owned? and @player} class="info-box">
     Nenhuma troca aberta com {@player.nickname}.
-    <form action={"/#{@game.code}/trades"} method="post">
+    <form action={"/#{@game.code()}/trades"} method="post">
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
       <input
         type="hidden"
         name="redirect_to"
-        value={"/#{@game.code}/players/#{@player.id}/cards/#{@model.id}"}
+        value={"/#{@game.code()}/players/#{@player.id}/cards/#{@model.id}"}
       />
       <input
         type="text"
@@ -130,12 +130,12 @@
 
   <div :if={@trade} class="info-box">
     Troca rolando com {@player.nickname}:
-    <a href={"/#{@game.code}/trades/#{@trade.id}"}>{@trade.description}</a>
+    <a href={"/#{@game.code()}/trades/#{@trade.id}"}>{@trade.description}</a>
   </div>
 
   <h2 class="title" style="text-align: center">Cópias</h2>
   <div :if={@player} style="margin: 10px 0">
-    <a href={"/#{@game.code}/cards/#{@model.id}"}>(Ver Cópias globais)</a>
+    <a href={"/#{@game.code()}/cards/#{@model.id}"}>(Ver Cópias globais)</a>
   </div>
   <div :for={
     {player, cards} <- assigns[:cards_by_player] || [{@current_scope.player, @model.cards}]
@@ -144,7 +144,7 @@
     <div class="card-copies-list">
       <div :for={card <- cards} class="info-box">
         <a href={
-          if !@player, do: "/#{@game.code}/players/#{player.id}/cards/#{card.card_model_id}"
+          if !@player, do: "/#{@game.code()}/players/#{player.id}/cards/#{card.card_model_id}"
         }>{card.id}</a>
         <small :if={card.printed_at}> - Impressa</small>
 
@@ -152,24 +152,24 @@
 
         <div :if={@trade}>
           <%= if (Enum.any?(@trade.cards, & &1.id == card.id)) do %>
-            <form action={"/#{@game.code}/trades/#{@trade.id}/cards/#{card.id}"} method="post">
+            <form action={"/#{@game.code()}/trades/#{@trade.id}/cards/#{card.id}"} method="post">
               <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
               <input type="hidden" name="_method" value="delete" />
               <input
                 type="hidden"
                 name="redirect_to"
-                value={"/#{@game.code}/players/#{@player.id}/cards/#{@model.id}"}
+                value={"/#{@game.code()}/players/#{@player.id}/cards/#{@model.id}"}
               /> Remover da troca <button type="submit">-</button>
             </form>
           <% else %>
-            <form action={"/#{@game.code}/trades/#{@trade.id}/cards"} method="post">
+            <form action={"/#{@game.code()}/trades/#{@trade.id}/cards"} method="post">
               <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
               <input type="hidden" name="card" value={card.id} />
               <input type="hidden" name="_method" value="put" />
               <input
                 type="hidden"
                 name="redirect_to"
-                value={"/#{@game.code}/players/#{@player.id}/cards/#{@model.id}"}
+                value={"/#{@game.code()}/players/#{@player.id}/cards/#{@model.id}"}
               /> Adicionar na troca <button type="submit">+</button>
             </form>
           <% end %>

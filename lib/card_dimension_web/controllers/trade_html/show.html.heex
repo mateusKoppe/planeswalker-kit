@@ -55,7 +55,7 @@
       <h2>{player}</h2>
       <a
         :for={trade_card <- trade_cards}
-        href={"/#{@game.code}/players/#{trade_card.card.player_id}/cards/#{trade_card.card.card_model.id}"}
+        href={"/#{@game.code()}/players/#{trade_card.card.player_id}/cards/#{trade_card.card.card_model.id}"}
         :key={trade_card.id}
       >
         <img

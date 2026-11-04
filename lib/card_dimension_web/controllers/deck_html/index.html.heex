@@ -28,7 +28,7 @@
   </h1>
 
   <div class="deck-list">
-    <a :for={deck <- @decks} href={~p"/#{@game.code}/players/#{deck.player_id}/decks/#{deck.id}"}>
+    <a :for={deck <- @decks} href={"/#{@game.code()}/players/#{deck.player_id}/decks/#{deck.id}"}>
       <div class="deck">
         <div>
           {deck.name}
@@ -38,7 +38,7 @@
     </a>
     <a
       :if={!!@player_profile and @player_profile.id == @current_scope.player.id}
-      href={~p"/#{@game.code}/decks/new"}
+      href={"/#{@game.code()}/decks/new"}
     >
       <div class="deck">
         Novo Deck +

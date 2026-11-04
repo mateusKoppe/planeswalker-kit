@@ -2,18 +2,18 @@ defmodule CardDimension.Cards do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
-  def get!(game, id), do: Repo.get!(game.card_schema, id)
+  def get!(game, id), do: Repo.get!(game.card_schema(), id)
 
   def get_model!(game, id) do
     cards_query =
-      from(card in game.card_schema,
+      from(card in game.card_schema(),
         order_by: [desc: card.inserted_at],
         where: is_nil(card.recycled_at),
         preload: :trades
       )
 
     Repo.get!(
-      from(model in game.card_model_schema,
+      from(model in game.card_model_schema(),
         preload: [cards: ^cards_query]
       ),
       id
@@ -21,7 +21,7 @@ defmodule CardDimension.Cards do
   end
 
   def list(game, filter \\ %{}) do
-    from(card in game.card_schema,
+    from(card in game.card_schema(),
       join: model in assoc(card, :card_model),
       join: product in assoc(model, :product),
       order_by: [desc: card.inserted_at, desc: product.released_at, asc: model.id],
@@ -77,14 +77,14 @@ defmodule CardDimension.Cards do
 
   def list_player_copies(game, player_id, card_id) do
     cards_query =
-      from(card in game.card_schema,
+      from(card in game.card_schema(),
         order_by: [desc: card.inserted_at],
         preload: :trades,
         where: card.player_id == ^player_id
       )
 
     Repo.get!(
-      from(model in game.card_model_schema,
+      from(model in game.card_model_schema(),
         preload: [cards: ^cards_query]
       ),
       card_id
@@ -92,7 +92,7 @@ defmodule CardDimension.Cards do
   end
 
   def from_product(game, product_code) do
-    from(model in game.card_model_schema,
+    from(model in game.card_model_schema(),
       join: product in assoc(model, :product),
       where: product.code == ^product_code,
       select: model

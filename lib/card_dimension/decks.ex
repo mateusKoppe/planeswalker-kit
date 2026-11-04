@@ -3,7 +3,6 @@ defmodule CardDimension.Decks do
   The Decks context.
   """
 
-  import Ecto
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
@@ -17,7 +16,7 @@ defmodule CardDimension.Decks do
 
   """
   def list_decks(game) do
-    deck_schema = game.deck_schema
+    deck_schema = game.deck_schema()
     Repo.all(from(d in deck_schema, preload: :player))
   end
 
@@ -36,11 +35,11 @@ defmodule CardDimension.Decks do
 
   """
 
-  def get_deck!(game, id), do: Repo.get!(from(d in game.deck_schema, preload: [:cards]), id)
+  def get_deck!(game, id), do: Repo.get!(from(d in game.deck_schema(), preload: [:cards]), id)
 
   def get_deck_types(game, id),
     do:
-      from(deck_card in game.deck_card_schema,
+      from(deck_card in game.deck_card_schema(),
         preload: :card_model,
         where: deck_card.deck_id == ^id
       )
@@ -48,23 +47,11 @@ defmodule CardDimension.Decks do
 
   def get_deck_card!(game, deck_id, id),
     do:
-      from(c in game.deck_card_schema, where: c.deck_id == ^deck_id)
+      from(c in game.deck_card_schema(), where: c.deck_id == ^deck_id)
       |> Repo.get!(id)
 
-  @doc """
-  Creates a deck.
-
-  ## Examples
-
-      iex> create_deck(%{field: value})
-      {:ok, %Deck{}}
-
-      iex> create_deck(%{field: bad_value})
-      {:error, %Ecto.Changeset{}}
-
-  """
   def create_deck(game, attrs) do
-    deck_schema = game.deck_schema
+    deck_schema = game.deck_schema()
 
     struct(deck_schema)
     |> deck_schema.changeset(attrs)
@@ -132,15 +119,6 @@ defmodule CardDimension.Decks do
     Repo.delete(deck)
   end
 
-  @doc """
-  Returns an `%Ecto.Changeset{}` for tracking deck changes.
-
-  ## Examples
-
-      iex> change_deck(deck)
-      %Ecto.Changeset{data: %Deck{}}
-
-  """
   def change_deck(game, deck, attrs \\ %{}) do
     game.deck_schema().changeset(deck, attrs)
   end

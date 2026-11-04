@@ -17,7 +17,7 @@
   </h1>
 
   <%!-- TODO: Improve forms code --%>
-  <form :if={@game.code == :mtg} class="filter-form">
+  <form :if={@game.code() == :mtg} class="filter-form">
     <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
 
     <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
@@ -73,7 +73,7 @@
     <button>Filtrar</button>
   </form>
 
-  <form :if={@game.code == :ygo} class="filter-form">
+  <form :if={@game.code() == :ygo} class="filter-form">
     <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
     <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
     <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
@@ -158,7 +158,7 @@
   <form action={@action["to"]} method="post">
     <a
       :if={@action["type"] in ["add-to-deck"]}
-      href={"/#{@game.code}/decks/#{@action["deck"]}"}
+      href={"/#{@game.code()}/decks/#{@action["deck"]}"}
     >Voltar para deck</a>
     <button :if={@action["type"] in ["add-to-deck"]}>Adicionar cartas selecionadas</button>
     <input type="hidden" name="_csrf_token" value={get_csrf_token()} />

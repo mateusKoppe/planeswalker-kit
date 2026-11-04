@@ -30,7 +30,7 @@ defmodule CardDimensionWeb.TradeController do
       })
 
     redirect_to = fn trade ->
-      Map.get(params, "redirect_to", "/#{game.code}/trades/#{trade.id}")
+      Map.get(params, "redirect_to", "/#{game.code()}/trades/#{trade.id}")
     end
 
     case Trades.create_trade(game, trade) do
@@ -77,7 +77,7 @@ defmodule CardDimensionWeb.TradeController do
     game = conn.assigns.game
     player = conn.assigns.current_scope.player
 
-    redirect_to = Map.get(params, "redirect_to", "/#{game.code}/trades/#{trade_id}")
+    redirect_to = Map.get(params, "redirect_to", "/#{game.code()}/trades/#{trade_id}")
 
     trade = Trades.get_trade!(game, trade_id)
     card = Cards.get!(game, card_id)
@@ -91,7 +91,7 @@ defmodule CardDimensionWeb.TradeController do
     game = conn.assigns.game
     player = conn.assigns.current_scope.player
 
-    redirect_to = Map.get(params, "redirect_to", "/#{game.code}/trades/#{trade_id}")
+    redirect_to = Map.get(params, "redirect_to", "/#{game.code()}/trades/#{trade_id}")
 
     trade = Trades.get_trade!(game, trade_id)
     card = Cards.get!(game, card_id)

@@ -4,14 +4,14 @@
   </h1>
 
   <div>
-    <a href={~p"/#{@game.code}/decks"}>
+    <a href={"/#{@game.code()}/decks"}>
       Voltar
     </a>
-    <a href={~p"/#{@game.code}/decks/#{@deck}/edit?return_to=show"}>
+    <a href={"/#{@game.code()}/decks/#{@deck}/edit?return_to=show"}>
       Editar Deck
     </a>
     <a href={
-      "/#{@game.code}/players/#{@deck.player_id}?action[type]=add-to-deck&action[to]=\/#{@game.code}\/decks\/#{@deck.id}\/add-cards&action[deck]=#{@deck.id}"
+      "/#{@game.code()}/players/#{@deck.player_id}?action[type]=add-to-deck&action[to]=\/#{@game.code()}\/decks\/#{@deck.id}\/add-cards&action[deck]=#{@deck.id}"
     }>
       Adicionar Cartas
     </a>

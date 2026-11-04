@@ -4,7 +4,7 @@ defmodule CardDimension.Ygo.Card do
   use Ecto.Schema
   alias CardDimension.Repo
   alias CardDimension.Ygo.{CardModel, Card, TradeCard, Trade}
-  alias CardDimension.Account.Player
+  alias CardDimension.Accounts.Player
 
   @derive {Jason.Encoder, only: [:id, :card_model, :player]}
   @primary_key {:id, :string, autogenerate: false}

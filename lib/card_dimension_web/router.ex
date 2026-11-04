@@ -29,7 +29,7 @@ defmodule CardDimensionWeb.Router do
     )
   end
 
-  def assign_profile(conn, params) do
+  def assign_profile(conn, _params) do
     player =
       with player_id when not is_nil(player_id) <- conn.params["player"],
            player <- CardDimension.Accounts.get_player!(player_id) do

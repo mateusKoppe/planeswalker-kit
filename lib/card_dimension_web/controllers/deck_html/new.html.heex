@@ -4,5 +4,5 @@
     <:subtitle>Use this form to manage deck records in your database.</:subtitle>
   </.header>
 
-  <.deck_form changeset={@changeset} action={~p"/#{@game.code}/decks"} return_to={~p"/#{@game.code}/decks"} />
+  <.deck_form changeset={@changeset} action={"/#{@game.code()}/decks"} return_to={"/#{@game.code()}/decks"} />
 </Layouts.app>

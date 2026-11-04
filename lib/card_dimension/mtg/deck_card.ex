@@ -1,6 +1,6 @@
 defmodule CardDimension.Mtg.DeckCard do
   use Ecto.Schema
-  alias CardDimension.Mtg.{Deck, Card}
+  alias CardDimension.Mtg.{Deck, CardModel}
   import Ecto.Changeset
 
   schema "mtg_deck_cards" do

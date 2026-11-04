@@ -1,8 +1,6 @@
 defmodule CardDimensionWeb.PlayerLive.Login do
   use CardDimensionWeb, :live_view
 
-  alias CardDimension.Accounts
-
   @impl true
   def render(assigns) do
     ~H"""

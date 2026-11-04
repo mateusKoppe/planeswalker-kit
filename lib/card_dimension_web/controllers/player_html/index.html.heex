@@ -40,7 +40,7 @@
     <a
       :for={player <- @players}
       class="player-link"
-      href={~p"/#{@game.code}/players/#{player.id}"}
+      href={"/#{@game.code()}/players/#{player.id}"}
     >
       {player.nickname}
     </a>

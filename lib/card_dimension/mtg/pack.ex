@@ -3,7 +3,7 @@ defmodule CardDimension.Mtg.Pack do
 
   def open_packs(key, amount \\ 1) do
     config = Product.expansion_config(key)
-    expansion_cards = CardDimension.Cards.from_product(CardDimension.GameMtg, key)
+    expansion_cards = CardDimension.Cards.from_product(CardDimension.Mtg, key)
 
     Enum.map(1..amount, fn _ -> open_pack(config, expansion_cards) end)
   end
@@ -11,7 +11,7 @@ defmodule CardDimension.Mtg.Pack do
   ## Not the best approach but will work for now
   def open_seeded_pack(set, seed) do
     config = Product.expansion_config(set)
-    cards = CardDimension.Cards.from_product(CardDimension.GameMtg, set)
+    cards = CardDimension.Cards.from_product(CardDimension.Mtg, set)
     old_seed = :rand.export_seed()
     :rand.seed(:exs1024, seed)
 
