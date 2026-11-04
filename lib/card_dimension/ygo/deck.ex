@@ -11,7 +11,8 @@ defmodule CardDimension.Ygo.Deck do
 
     belongs_to :player, Player
 
-    many_to_many :deck_cards, CardModel, join_through: DeckCard
+    has_many :deck_cards, DeckCard
+    many_to_many :cards, CardModel, join_through: DeckCard
 
     timestamps()
   end

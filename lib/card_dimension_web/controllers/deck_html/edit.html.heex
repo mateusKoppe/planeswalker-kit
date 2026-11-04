@@ -1,7 +1,6 @@
 <Layouts.app flash={@flash}>
   <.header>
-    Edit Deck {@deck.id}
-    <:subtitle>Use this form to manage deck records in your database.</:subtitle>
+    Editando: {@deck.name}
   </.header>
 
   <.deck_form
@@ -9,4 +8,44 @@
     action={~p"/#{@game.code}/decks/#{@deck}"}
     return_to={~p"/#{@game.code}/decks"}
   />
+
+  <div :for={type <- [:main, :extra, :side, :maybe]}>
+    <h3>{type}</h3>
+    <div class="card-list">
+      <a :for={card <- @deck_types[type] || []}>
+        <figure class="card">
+          <img alt={card.card_model.name} src={card_image_src(card.card_model)} loading="lazy" />
+        </figure>
+        <div style="display: flex">
+          <form action={"/#{@game.code}/decks/#{@deck.id}/update-cards"} method="post">
+            <input type="hidden" name="_method" value="put" />
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <select name={"cards[#{card.id}][type]"}>
+              <option
+                :for={key <- [:main, :extra, :side, :maybe]}
+                value={key}
+                selected={card.type == key}
+              >
+                {key}
+              </option>
+            </select>
+            <input
+              name={"cards[#{card.id}][amount]"}
+              type="number"
+              value={card.amount}
+              max="3"
+              min="1"
+            />
+            <button>Salvar</button>
+          </form>
+        </div>
+        <form action={"/#{@game.code}/decks/#{@deck.id}/delete-cards/#{card.id}"} method="post">
+          <input type="hidden" name="_method" value="delete" />
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <button>Remover</button>
+        </form>
+        <br />
+      </a>
+    </div>
+  </div>
 </Layouts.app>

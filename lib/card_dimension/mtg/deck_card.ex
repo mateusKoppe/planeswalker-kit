@@ -5,6 +5,7 @@ defmodule CardDimension.Mtg.DeckCard do
 
   schema "mtg_deck_cards" do
     field :type, Ecto.Enum, values: [:main, :side, :maybe]
+    field :amount, :integer
     belongs_to :deck, Deck
     belongs_to :card_model, CardModel, type: :string
 

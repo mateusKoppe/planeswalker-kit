@@ -2,6 +2,7 @@ defmodule CardDimensionWeb.DeckController do
   use CardDimensionWeb, :controller
 
   alias CardDimension.Decks
+  alias CardDimension.Repo
   # alias CardDimension.Decks.Deck
 
   def index(conn, _params) do
@@ -35,13 +36,23 @@ defmodule CardDimensionWeb.DeckController do
   #
   def show(conn, %{"id" => id}) do
     deck = Decks.get_deck!(conn.assigns.game, id)
-    render(conn, :show, deck: deck)
+
+    deck_types =
+      Decks.get_deck_types(conn.assigns.game, id)
+      |> Enum.group_by(& &1.type)
+
+    render(conn, :show, deck_types: deck_types, deck: deck)
   end
 
   def edit(conn, %{"id" => id}) do
     deck = Decks.get_deck!(conn.assigns.game, id)
     changeset = Decks.change_deck(conn.assigns.game, deck)
-    render(conn, :edit, deck: deck, changeset: changeset)
+
+    deck_types =
+      Decks.get_deck_types(conn.assigns.game, id)
+      |> Enum.group_by(& &1.type)
+
+    render(conn, :edit, deck: deck, deck_types: deck_types, changeset: changeset)
   end
 
   def update(conn, %{"id" => id, "deck" => deck_params}) do
@@ -59,22 +70,6 @@ defmodule CardDimensionWeb.DeckController do
     end
   end
 
-  def update_cards(conn, %{"deck" => deck_id, "cards" => cards}) do
-    game = conn.assigns.game
-    deck = Decks.get_deck!(game, deck_id)
-
-    cards =
-      Enum.map(cards, fn {card_id, _} ->
-        struct(game.card_model_schema, %{id: card_id})
-      end)
-
-    Decks.add_cards(game, deck, cards) 
-
-    conn 
-    |> redirect(to: ~p"/#{game.code}/decks/#{deck.id}")
-
-  end
-
   def delete(conn, %{"id" => id}) do
     game = conn.assigns.game
     deck = Decks.get_deck!(game, id)
@@ -83,5 +78,45 @@ defmodule CardDimensionWeb.DeckController do
     conn
     |> put_flash(:info, "Deck deleted successfully.")
     |> redirect(to: ~p"/#{game.code}/decks")
+  end
+
+  def add_cards(conn, %{"deck" => deck_id, "cards" => cards}) do
+    game = conn.assigns.game
+    deck = Decks.get_deck!(game, deck_id)
+
+    cards =
+      Enum.map(cards, fn {card_id, _} ->
+        struct(game.card_model_schema, %{id: card_id})
+      end)
+
+    Decks.add_cards(game, deck, cards)
+
+    conn
+    |> redirect(to: ~p"/#{game.code}/decks/#{deck.id}")
+  end
+
+  def update_cards(conn, %{"deck" => deck_id, "cards" => cards}) do
+    game = conn.assigns.game
+    deck_card_schema = game.deck_card_schema
+
+    Enum.map(cards, fn {id, attrs} ->
+      Decks.get_deck_card!(game, deck_id, id)
+      |> deck_card_schema.changeset(attrs)
+      |> Repo.update()
+    end)
+
+    conn
+    |> redirect(to: ~p"/#{game.code}/decks/#{deck_id}/edit")
+  end
+
+  def delete_card(conn, %{"deck" => deck_id, "card" => card_id}) do
+    game = conn.assigns.game
+
+    deck_card = Decks.get_deck_card!(game, deck_id, card_id)
+
+    {:ok, _deck} = Decks.delete_card(deck_card)
+
+    conn
+    |> redirect(to: ~p"/#{game.code}/decks/#{deck_id}/edit")
   end
 end

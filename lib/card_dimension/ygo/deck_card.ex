@@ -5,6 +5,7 @@ defmodule CardDimension.Ygo.DeckCard do
 
   schema "ygo_deck_cards" do
     field :type, Ecto.Enum, values: [:main, :extra, :side, :maybe]
+    field :amount, :integer
     belongs_to :deck, Deck
     belongs_to :card_model, CardModel, type: :string
 
@@ -14,7 +15,7 @@ defmodule CardDimension.Ygo.DeckCard do
   @doc false
   def changeset(deck_card, attrs) do
     deck_card
-    |> cast(attrs, [:type, :deck_id, :card_model_id])
+    |> cast(attrs, [:type, :amount, :deck_id, :card_model_id])
     |> validate_required([:type, :deck_id, :card_model_id])
   end
 end

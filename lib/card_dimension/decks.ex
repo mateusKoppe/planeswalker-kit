@@ -36,7 +36,20 @@ defmodule CardDimension.Decks do
 
   """
 
-  def get_deck!(game, id), do: Repo.get!(from(d in game.deck_schema, preload: :deck_cards), id)
+  def get_deck!(game, id), do: Repo.get!(from(d in game.deck_schema, preload: [:cards]), id)
+
+  def get_deck_types(game, id),
+    do:
+      from(deck_card in game.deck_card_schema,
+        preload: :card_model,
+        where: deck_card.deck_id == ^id
+      )
+      |> Repo.all()
+
+  def get_deck_card!(game, deck_id, id),
+    do:
+      from(c in game.deck_card_schema, where: c.deck_id == ^deck_id)
+      |> Repo.get!(id)
 
   @doc """
   Creates a deck.
@@ -79,7 +92,7 @@ defmodule CardDimension.Decks do
 
   def add_cards(game, deck, cards) do
     # TODO: Check if cards are populated
-    deck_cards_ids = Enum.map(deck.deck_cards, & &1.id)
+    deck_cards_ids = Enum.map(deck.cards, & &1.id)
     cards_to_add = Enum.reject(cards, fn card -> card.id in deck_cards_ids end)
 
     Repo.transact(fn ->
@@ -95,6 +108,11 @@ defmodule CardDimension.Decks do
 
       {:ok, cards}
     end)
+  end
+
+  # TODO: Add user protection for this sort of stuff
+  def delete_card(deck_card) do
+    Repo.delete(deck_card)
   end
 
   @doc """

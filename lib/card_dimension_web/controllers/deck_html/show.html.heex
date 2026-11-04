@@ -11,7 +11,7 @@
       Editar Deck
     </a>
     <a href={
-      "/#{@game.code}/players/#{@deck.player_id}?action[type]=add-to-deck&action[to]=\/#{@game.code}\/decks\/#{@deck.id}\/update-cards&action[deck]=#{@deck.id}"
+      "/#{@game.code}/players/#{@deck.player_id}?action[type]=add-to-deck&action[to]=\/#{@game.code}\/decks\/#{@deck.id}\/add-cards&action[deck]=#{@deck.id}"
     }>
       Adicionar Cartas
     </a>
@@ -19,11 +19,16 @@
 
   <p :if={@deck.description}>{@deck.description}</p>
 
-  <div class="card-list">
-    <a :for={card <- @deck.deck_cards}>
-      <figure class="card">
-        <img alt={card.name} src={card_image_src(card)} loading="lazy" />
-      </figure>
-    </a>
+  <div :for={type <- [:main, :extra, :side, :maybe]}>
+    <h3>{type}</h3>
+    <div class="card-list">
+      <%= for card <- @deck_types[type] || [] do %>
+        <a :for={_ <- 1..card.amount}>
+          <figure class="card">
+            <img alt={card.card_model.name} src={card_image_src(card.card_model)} loading="lazy" />
+          </figure>
+        </a>
+      <% end %>
+    </div>
   </div>
 </Layouts.app>
