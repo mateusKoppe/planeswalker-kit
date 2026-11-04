@@ -12,6 +12,23 @@
       text-align: center;
     }
   }
+  @media screen and (width < 1200px) {
+    .player-list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media screen and (width < 920px) {
+    .player-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media screen and (width < 720px) {
+    .player-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
 </style>
 
 <Layouts.app flash={@flash}>

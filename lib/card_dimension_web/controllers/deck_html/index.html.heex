@@ -3,6 +3,7 @@
     margin: 20px 0;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
 
     .deck {
       padding: 25px 10px;
@@ -11,23 +12,36 @@
       border: 2px solid #333;
     }
   }
+
+  @media screen and (width < 920px) {
+    .deck-list { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media screen and (width < 720px) {
+    .deck-list { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>
 
 <Layouts.app flash={@flash}>
-  <.header>
+  <h1>
     Decks
-    <:actions>
-      <.button href={~p"/#{@game.code}/decks/new"}>
-        <.icon name="hero-plus" /> New Deck
-      </.button>
-    </:actions>
-  </.header>
-
+  </h1>
 
   <div class="deck-list">
     <a :for={deck <- @decks} href={~p"/#{@game.code}/decks/#{deck.id}"}>
       <div class="deck">
-        {deck.name}
+        <div>
+          {deck.name}
+        </div>
+        <small :if={!@player_profile}>({deck.player.nickname})</small>
+      </div>
+    </a>
+    <a
+      :if={!!@player_profile and @player_profile.id == @current_scope.player.id}
+      href={~p"/#{@game.code}/decks/new"}
+    >
+      <div class="deck">
+        Novo Deck +
       </div>
     </a>
   </div>

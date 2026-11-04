@@ -38,9 +38,6 @@ defmodule CardDimensionWeb.Router do
         _ -> nil
       end
 
-    IO.inspect(conn.params["player"])
-    IO.inspect(player)
-
     conn
     |> assign(
       :player_profile,

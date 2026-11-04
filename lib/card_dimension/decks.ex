@@ -18,7 +18,7 @@ defmodule CardDimension.Decks do
   """
   def list_decks(game) do
     deck_schema = game.deck_schema
-    Repo.all(from(d in deck_schema))
+    Repo.all(from(d in deck_schema, preload: :player))
   end
 
   @doc """
