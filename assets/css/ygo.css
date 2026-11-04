@@ -49,10 +49,10 @@
 
 
 .ygo {
-  background-image: url("/images/ygo/wallpaper-01.jpg");
-  background-attachment: fixed;
-  background-size: cover;
-  background-position: center;
+  .background {
+    background-image: url("/images/ygo/wallpaper-01.jpg");
+  }
+
   font-family: "Matrix Book";
   font-size: 21px;
 

@@ -1,8 +1,8 @@
 .mtg {
-  background-image: url("/images/mtg/wallpaper.jpg");
-  background-attachment: fixed;
-  background-size: cover;
-  background-position: center;
+  .background {
+    background-image: url("/images/mtg/wallpaper.jpg");
+  }
+
   font-size: 21px;
 
   #main-header {

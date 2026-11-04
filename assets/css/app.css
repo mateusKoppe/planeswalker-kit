@@ -2,9 +2,29 @@
   box-sizing: border-box;
 }
 
+html, body{
+	width: 100%;
+	height: 100%;
+}
+
 body {
   size: 20px;
-  background-color: #8dc6d9;
+  margin: 0;
+  padding: 8px;
+}
+
+.background {
+  content: "";
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -10;
+  /* background: url("/images/mtg/wallpaper.jpg"); */
+  background-size: cover;
+  background-position: center;
 }
 
 .input {
