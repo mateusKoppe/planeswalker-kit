@@ -4,53 +4,73 @@
     <img width="350" src={"/images/#{@game.code}/logo.png"} />
   </header>
 
-  <div class="container">
-    <div class="menu-group">
-      <ul class="menu">
+  <div class="menu-group">
+    <ul :if={@player_profile} class="menu">
+      <li class="main">
+        <.link href={~p"/#{@game.code}/players/#{@player_profile.id}"}>{@player_profile.nickname}</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/players/#{@player_profile.id}"}>Cartas</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/trades"}>Trocas</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/decks"}>Decks</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/players"}>Jogadores</.link>
+      </li>
+    </ul>
+    <ul :if={!@player_profile} class="menu">
+      <li class="main">
+        <.link href={~p"/#{@game.code}/players"}>Dimensão</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/cards"}>Cartas</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/trades"}>Trocas</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/decks"}>Decks</.link>
+      </li>
+      <li>
+        <.link href={~p"/#{@game.code}/players"}>Jogadores</.link>
+      </li>
+    </ul>
+    <ul class="menu">
+      <%= if @current_scope do %>
         <li>
-          <.link href={~p"/#{@game.code}/cards"}>Cartas</.link>
+          {@current_scope.player.nickname}
         </li>
-        <li>
-          <.link href={~p"/#{@game.code}/trades"}>Trocas</.link>
-        </li>
-        <li>
-          <.link href={~p"/#{@game.code}/players"}>Jogadores</.link>
-        </li>
-        <li>
-          <.link href={~p"/#{@game.code}/decks"}>Decks</.link>
-        </li>
-      </ul>
-      <ul class="menu">
-        <%= if @current_scope do %>
-          <li>
-            {@current_scope.player.nickname}
-          </li>
-          <%= case @game.code do %>
-            <% :mtg -> %>
-              <li>
-                <.link href={~p"/ygo/cards"}>Ygo</.link>
-              </li>
-            <% :ygo -> %>
-              <li>
-                <.link href={~p"/mtg/cards"}>Mtg</.link>
-              </li>
-          <% end %>
-          <li>
-            <.link href={~p"/players/settings"}>Settings</.link>
-          </li>
-          <li>
-            <.link href={~p"/players/log-out"} method="delete">Log out</.link>
-          </li>
-        <% else %>
-          <%!-- <li> --%>
-          <%!--   <.link href={~p"/players/register"}>Register</.link> --%>
-          <%!-- </li> --%>
-          <li>
-            <.link href={~p"/players/log-in"}>Log in</.link>
-          </li>
+        <%= case @game.code do %>
+          <% :mtg -> %>
+            <li>
+              <.link href={~p"/ygo/cards"}>Ygo</.link>
+            </li>
+          <% :ygo -> %>
+            <li>
+              <.link href={~p"/mtg/cards"}>Mtg</.link>
+            </li>
         <% end %>
-      </ul>
-    </div>
+        <li>
+          <.link href={~p"/players/settings"}>Settings</.link>
+        </li>
+        <li>
+          <.link href={~p"/players/log-out"} method="delete">Log out</.link>
+        </li>
+      <% else %>
+        <%!-- <li> --%>
+        <%!--   <.link href={~p"/players/register"}>Register</.link> --%>
+        <%!-- </li> --%>
+        <li>
+          <.link href={~p"/players/log-in"}>Log in</.link>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+  <div class="container">
     {@inner_content}
   </div>
 </body>

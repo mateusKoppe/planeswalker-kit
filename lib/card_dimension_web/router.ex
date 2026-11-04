@@ -29,6 +29,25 @@ defmodule CardDimensionWeb.Router do
     )
   end
 
+  def assign_profile(conn, params) do
+    player =
+      with player_id when not is_nil(player_id) <- conn.params["player"],
+           player <- CardDimension.Accounts.get_player!(player_id) do
+        player
+      else
+        _ -> nil
+      end
+
+    IO.inspect(conn.params["player"])
+    IO.inspect(player)
+
+    conn
+    |> assign(
+      :player_profile,
+      player
+    )
+  end
+
   pipeline :ygo_layout do
     plug :put_layout, {CardDimensionWeb.Layouts, "player.html"}
     plug :assign_game, :ygo
@@ -37,6 +56,10 @@ defmodule CardDimensionWeb.Router do
   pipeline :mtg_layout do
     plug :put_layout, {CardDimensionWeb.Layouts, "player.html"}
     plug :assign_game, :mtg
+  end
+
+  pipeline :player_profile do
+    plug :assign_profile
   end
 
   scope "/", CardDimensionWeb do
@@ -64,14 +87,20 @@ defmodule CardDimensionWeb.Router do
     get "/boosters/redeem", BoosterController, :redeem_booster
 
     scope "/ygo" do
-      pipe_through :ygo_layout
+      pipe_through [:ygo_layout, :player_profile]
+
+      get "/players", PlayerController, :index
+
+      scope "/players/:player" do
+        get "/", PlayerController, :show
+        get "/cards", PlayerController, :show
+        get "/cards/:card", PlayerController, :show_card
+      end
 
       get "/", GameController, :index
       put "/trades/:trade/cards", TradeController, :add_card
       delete "/trades/:trade/cards/:card", TradeController, :delete_card
-      get "/players", PlayerController, :index
-      get "/players/:player", PlayerController, :show
-      get "/players/:player/cards/:card", PlayerController, :show_card
+
       get "/cards", CardController, :index
       get "/cards/:card", CardController, :show
       resources "/trades", TradeController, except: [:delete]
@@ -82,15 +111,20 @@ defmodule CardDimensionWeb.Router do
     end
 
     scope "/mtg" do
-      pipe_through :mtg_layout
+      pipe_through [:mtg_layout, :player_profile]
+
+      get "/players", PlayerController, :index
+
+      scope "/players/:player" do
+        get "/", PlayerController, :show
+        get "/cards", PlayerController, :show
+        get "/cards/:card", PlayerController, :show_card
+      end
 
       get "/", GameController, :index
       resources "/trades", TradeController, except: [:delete]
       put "/trades/:trade/cards", TradeController, :add_card
       delete "/trades/:trade/cards/:card", TradeController, :delete_card
-      get "/players", PlayerController, :index
-      get "/players/:player", PlayerController, :show
-      get "/players/:player/cards/:card", PlayerController, :show_card
       get "/cards", CardController, :index
       get "/cards/:card", CardController, :show
       resources "/decks", DeckController
