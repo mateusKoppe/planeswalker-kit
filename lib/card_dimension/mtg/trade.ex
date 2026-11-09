@@ -10,9 +10,9 @@ defmodule CardDimension.Mtg.Trade do
     field :description
     field :status, Ecto.Enum, values: [:draft, :open, :approved, :cancelled]
 
-    belongs_to :player_creator, Player
-    belongs_to :player_target, Player
-    belongs_to :player_last_change, Player
+    belongs_to :player_creator, Player, type: :string
+    belongs_to :player_target, Player, type: :string
+    belongs_to :player_last_change, Player, type: :string
     has_many :trade_cards, TradeCard
     many_to_many :cards, Card, join_through: TradeCard
 

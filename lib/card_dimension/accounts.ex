@@ -8,24 +8,6 @@ defmodule CardDimension.Accounts do
 
   alias CardDimension.Accounts.{Player, PlayerToken, PlayerNotifier}
 
-  ## Database getters
-
-  @doc """
-  Gets a player by email.
-
-  ## Examples
-
-      iex> get_player_by_email("foo@example.com")
-      %Player{}
-
-      iex> get_player_by_email("unknown@example.com")
-      nil
-
-  """
-  def get_player_by_email(email) when is_binary(email) do
-    Repo.get_by(Player, email: email)
-  end
-
   def list_players() do
     Repo.all(Player)
   end
@@ -101,42 +83,6 @@ defmodule CardDimension.Accounts do
   def sudo_mode?(_player, _minutes), do: false
 
   @doc """
-  Returns an `%Ecto.Changeset{}` for changing the player email.
-
-  See `CardDimension.Accounts.Player.registration_changeset/3` for a list of supported options.
-
-  ## Examples
-
-      iex> change_player_email(player)
-      %Ecto.Changeset{data: %Player{}}
-
-  """
-  def change_player_email(player, attrs \\ %{}, opts \\ []) do
-    Player.registration_changeset(player, attrs, opts)
-  end
-
-  @doc """
-  Updates the player email using the given token.
-
-  If the token matches, the player email is updated and the token is deleted.
-  """
-  def update_player_email(player, token) do
-    context = "change:#{player.email}"
-
-    Repo.transact(fn ->
-      with {:ok, query} <- PlayerToken.verify_change_email_token_query(token, context),
-           %PlayerToken{sent_to: email} <- Repo.one(query),
-           {:ok, player} <- Repo.update(Player.registration_changeset(player, %{email: email})),
-           {_count, _result} <-
-             Repo.delete_all(from(PlayerToken, where: [player_id: ^player.id, context: ^context])) do
-        {:ok, player}
-      else
-        _ -> {:error, :transaction_aborted}
-      end
-    end)
-  end
-
-  @doc """
   Returns an `%Ecto.Changeset{}` for changing the player password.
 
   See `CardDimension.Accounts.Player.password_changeset/3` for a list of supported options.
@@ -202,84 +148,6 @@ defmodule CardDimension.Accounts do
     else
       _ -> nil
     end
-  end
-
-  @doc """
-  Logs the player in by magic link.
-
-  There are three cases to consider:
-
-  1. The player has already confirmed their email. They are logged in
-     and the magic link is expired.
-
-  2. The player has not confirmed their email and no password is set.
-     In this case, the player gets confirmed, logged in, and all tokens -
-     including session ones - are expired. In theory, no other tokens
-     exist but we delete all of them for best security practices.
-
-  3. The player has not confirmed their email but a password is set.
-     This cannot happen in the default implementation but may be the
-     source of security pitfalls. See the "Mixing magic link and password registration" section of
-     `mix help phx.gen.auth`.
-  """
-  def login_player_by_magic_link(token) do
-    {:ok, query} = PlayerToken.verify_magic_link_token_query(token)
-
-    case Repo.one(query) do
-      # Prevent session fixation attacks by disallowing magic links for unconfirmed users with password
-      {%Player{confirmed_at: nil, hashed_password: hash}, _token} when not is_nil(hash) ->
-        raise """
-        magic link log in is not allowed for unconfirmed users with a password set!
-
-        This cannot happen with the default implementation, which indicates that you
-        might have adapted the code to a different use case. Please make sure to read the
-        "Mixing magic link and password registration" section of `mix help phx.gen.auth`.
-        """
-
-      {%Player{confirmed_at: nil} = player, _token} ->
-        player
-        |> Player.confirm_changeset()
-        |> update_player_and_delete_all_tokens()
-
-      {player, token} ->
-        Repo.delete!(token)
-        {:ok, {player, []}}
-
-      nil ->
-        {:error, :not_found}
-    end
-  end
-
-  @doc ~S"""
-  Delivers the update email instructions to the given player.
-
-  ## Examples
-
-      iex> deliver_player_update_email_instructions(player, current_email, &url(~p"/players/settings/confirm-email/#{&1}"))
-      {:ok, %{to: ..., body: ...}}
-
-  """
-  def deliver_player_update_email_instructions(
-        %Player{} = player,
-        current_email,
-        update_email_url_fun
-      )
-      when is_function(update_email_url_fun, 1) do
-    {encoded_token, player_token} =
-      PlayerToken.build_email_token(player, "change:#{current_email}")
-
-    Repo.insert!(player_token)
-    PlayerNotifier.deliver_update_email_instructions(player, update_email_url_fun.(encoded_token))
-  end
-
-  @doc """
-  Delivers the magic link login instructions to the given player.
-  """
-  def deliver_login_instructions(%Player{} = player, magic_link_url_fun)
-      when is_function(magic_link_url_fun, 1) do
-    {encoded_token, player_token} = PlayerToken.build_email_token(player, "login")
-    Repo.insert!(player_token)
-    PlayerNotifier.deliver_login_instructions(player, magic_link_url_fun.(encoded_token))
   end
 
   @doc """

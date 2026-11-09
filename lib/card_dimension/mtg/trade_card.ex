@@ -4,10 +4,10 @@ defmodule CardDimension.Mtg.TradeCard do
   import Ecto.Changeset
 
   # TODO: Remove plural
-  schema "mtg_trades_cards" do
+  schema "mtg_trade_cards" do
     belongs_to :trade, Trade
     belongs_to :card, Card, type: :string
-    belongs_to :from_player, CardDimension.Accounts.Player
+    belongs_to :from_player, CardDimension.Accounts.Player, type: :string
 
     timestamps()
   end

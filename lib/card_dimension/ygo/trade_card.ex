@@ -4,10 +4,10 @@ defmodule CardDimension.Ygo.TradeCard do
   import Ecto.Changeset
 
   # TODO: Remove plural
-  schema "ygo_trades_cards" do
+  schema "ygo_trade_cards" do
     belongs_to :trade, Trade
     belongs_to :card, Card, type: :string
-    belongs_to :from_player, CardDimension.Accounts.Player
+    belongs_to :from_player, CardDimension.Accounts.Player, type: :string
 
     timestamps()
   end

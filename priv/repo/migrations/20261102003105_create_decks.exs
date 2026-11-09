@@ -5,7 +5,8 @@ defmodule CardDimension.Repo.Migrations.CreateDeckTables do
     create table(:ygo_decks) do
       add :name, :string, null: false
       add :description, :text, null: true
-      add :player_id, references(:players, on_delete: :delete_all), null: false
+
+      add :player_id, references(:players, type: :string, on_delete: :delete_all), null: false
 
       timestamps()
     end
@@ -26,7 +27,8 @@ defmodule CardDimension.Repo.Migrations.CreateDeckTables do
     create table(:mtg_decks) do
       add :name, :string, null: false
       add :description, :text, null: true
-      add :player_id, references(:players, on_delete: :delete_all), null: false
+
+      add :player_id, references(:players, type: :string, on_delete: :delete_all), null: false
 
       timestamps()
     end
@@ -43,6 +45,5 @@ defmodule CardDimension.Repo.Migrations.CreateDeckTables do
 
       timestamps()
     end
-
   end
 end

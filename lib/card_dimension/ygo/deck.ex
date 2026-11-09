@@ -9,7 +9,7 @@ defmodule CardDimension.Ygo.Deck do
     field :name, :string
     field :description, :string
 
-    belongs_to :player, Player
+    belongs_to :player, Player, type: :string
 
     has_many :deck_cards, DeckCard
     many_to_many :cards, CardModel, join_through: DeckCard

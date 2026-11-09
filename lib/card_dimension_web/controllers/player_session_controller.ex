@@ -12,7 +12,6 @@ defmodule CardDimensionWeb.PlayerSessionController do
     create(conn, params, "Welcome back!")
   end
 
-  # email + password login
   defp create(conn, %{"player" => player_params}, info) do
     %{"nickname" => nickname, "password" => password} = player_params
 
@@ -21,7 +20,6 @@ defmodule CardDimensionWeb.PlayerSessionController do
       |> put_flash(:info, info)
       |> PlayerAuth.log_in_player(player, player_params)
     else
-      # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
       conn
       |> put_flash(:error, "Login invalido")
       |> put_flash(:nickname, String.slice(nickname, 0, 160))

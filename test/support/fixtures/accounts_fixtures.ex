@@ -9,12 +9,10 @@ defmodule CardDimension.AccountsFixtures do
   alias CardDimension.Accounts
   alias CardDimension.Accounts.Scope
 
-  def unique_player_email, do: "player#{System.unique_integer()}@example.com"
   def valid_player_password, do: "hello world!"
 
   def valid_player_attributes(attrs \\ %{}) do
     Enum.into(attrs, %{
-      email: unique_player_email()
     })
   end
 
@@ -57,12 +55,6 @@ defmodule CardDimension.AccountsFixtures do
     player
   end
 
-  def extract_player_token(fun) do
-    {:ok, captured_email} = fun.(&"[TOKEN]#{&1}[TOKEN]")
-    [_, token | _] = String.split(captured_email.text_body, "[TOKEN]")
-    token
-  end
-
   def override_token_authenticated_at(token, authenticated_at) when is_binary(token) do
     CardDimension.Repo.update_all(
       from(t in Accounts.PlayerToken,
@@ -70,12 +62,6 @@ defmodule CardDimension.AccountsFixtures do
       ),
       set: [authenticated_at: authenticated_at]
     )
-  end
-
-  def generate_player_magic_link_token(player) do
-    {encoded_token, player_token} = Accounts.PlayerToken.build_email_token(player, "login")
-    CardDimension.Repo.insert!(player_token)
-    {encoded_token, player_token.token}
   end
 
   def offset_player_token(token, amount_to_add, unit) do

@@ -74,12 +74,6 @@ defmodule CardDimensionWeb.Router do
   scope "/", CardDimensionWeb do
     pipe_through [:browser, :require_authenticated_player]
 
-    live_session :require_authenticated_player,
-      on_mount: [{CardDimensionWeb.PlayerAuth, :require_authenticated}] do
-      live "/players/settings", PlayerLive.Settings, :edit
-      live "/players/settings/confirm-email/:token", PlayerLive.Settings, :confirm_email
-    end
-
     ## Just so the legacy printed boosters don't break the URL
     get "/boosters/redeem", BoosterController, :redeem_booster
 

@@ -41,8 +41,10 @@
     </ul>
     <ul class="menu">
       <%= if @current_scope do %>
-        <li>
-          {@current_scope.player.nickname}
+        <li class="main">
+          <.link href={"/#{@game.code()}/players/#{@current_scope.player.id}"}>
+            {@current_scope.player.nickname}
+          </.link>
         </li>
         <%= case @game.code() do %>
           <% :mtg -> %>
@@ -54,9 +56,6 @@
               <.link href={~p"/mtg/cards"}>Mtg</.link>
             </li>
         <% end %>
-        <li>
-          <.link href={~p"/players/settings"}>Settings</.link>
-        </li>
         <li>
           <.link href={~p"/players/log-out"} method="delete">Log out</.link>
         </li>

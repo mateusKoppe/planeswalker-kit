@@ -9,7 +9,7 @@ defmodule CardDimension.Mtg.Deck do
     field :name
     field :description
 
-    belongs_to :player, Player
+    belongs_to :player, Player, type: :string
 
     has_many :deck_cards, DeckCard
     many_to_many :cards, CardModel, join_through: DeckCard

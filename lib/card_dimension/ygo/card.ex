@@ -13,7 +13,7 @@ defmodule CardDimension.Ygo.Card do
     field :recycled_at, :utc_datetime
 
     belongs_to :card_model, CardModel, type: :string
-    belongs_to :player, Player
+    belongs_to :player, Player, type: :string
     many_to_many :trades, Trade, join_through: TradeCard
 
     timestamps()

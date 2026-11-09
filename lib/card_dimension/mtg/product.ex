@@ -24,12 +24,14 @@ defmodule CardDimension.Mtg.Product do
       :code,
       :type,
       :block,
-      :image_url
+      :image_url,
+      :released_at
     ])
     |> validate_required([
       :name,
       :code,
-      :type
+      :type,
+      :released_at
     ])
     |> unique_constraint([:code])
   end

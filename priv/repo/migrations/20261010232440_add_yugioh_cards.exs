@@ -36,7 +36,7 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
 
     create table(:ygo_cards, primary_key: false) do
       add :id, :string, primary_key: true
-      add :player_id, references(:players, on_delete: :delete_all), null: false
+      add :player_id, references(:players, type: :string, on_delete: :delete_all), null: false
 
       add :card_model_id, references(:ygo_card_models, type: :string, on_delete: :delete_all),
         null: false

@@ -2,9 +2,9 @@ defmodule CardDimension.Accounts.Player do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @derive {Jason.Encoder, only: [:id, :email, :nickname]}
+  @derive {Jason.Encoder, only: [:id, :nickname]}
+  @primary_key {:id, :string, autogenerate: false}
   schema "players" do
-    field :email, :string
     field :nickname, :string
     field :password, :string, virtual: true, redact: true
     field :hashed_password, :string, redact: true
@@ -17,17 +17,6 @@ defmodule CardDimension.Accounts.Player do
     timestamps()
   end
 
-  @doc """
-  A player changeset for registering or changing the email.
-
-  It requires the email to change otherwise an error is added.
-
-  ## Options
-
-    * `:validate_unique` - Set to false if you don't want to validate the
-      uniqueness of the email, useful when displaying live validations.
-      Defaults to `true`.
-  """
   def registration_changeset(player, attrs, _opts \\ []) do
     response =
       player
