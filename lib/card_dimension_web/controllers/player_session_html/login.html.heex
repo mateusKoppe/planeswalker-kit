@@ -1,0 +1,62 @@
+<style>
+  .container {
+    background: rgba(255, 255, 255, 0.3);
+    margin: auto;
+    max-width: 400px;
+    padding: 30px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+  }
+
+  .title {
+    size: 1.5em;
+    text-align: center;
+  }
+</style>
+
+<div class="container">
+  <div>
+    <header>
+      <h1 class="title">Log in</h1>
+      <%!-- <div :if={@current_scope}> --%>
+      <%!--   Você precisa reautenticar para realizar essa ação. --%>
+      <%!-- </div> --%>
+    </header>
+  </div>
+
+  <div>
+    <p>Entrar com Login e Senha</p>
+    <form
+      method="post"
+      id="login_form_password"
+    >
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <input
+        name="player[nickname]"
+        type="text"
+        label="Nickname"
+        autocomplete="nickname"
+        spellcheck="false"
+        style="margin-bottom: 5px"
+        required
+      />
+      <input
+        name="player[password]"
+        type="password"
+        label="Password"
+        autocomplete="current-password"
+        spellcheck="false"
+      />
+      <br />
+      <br />
+      <label>
+        Mater logado: <input type="checkbox" checked name="remember_me" />
+      </label>
+      <br />
+      <br />
+      <button class="btn btn-primary btn-soft w-full mt-2">
+        Entrar
+      </button>
+    </form>
+  </div>
+</div>

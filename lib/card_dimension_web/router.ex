@@ -63,7 +63,11 @@ defmodule CardDimensionWeb.Router do
     pipe_through :browser
 
     get "/", PageController, :home
+    get "/login", PlayerSessionController, :login_show
+    post "/login", PlayerSessionController, :login_create 
+    delete "/logout", PlayerSessionController, :login_delete
   end
+
 
   # Other scopes may use custom stacks.
   # scope "/api", CardDimensionWeb do
@@ -76,6 +80,9 @@ defmodule CardDimensionWeb.Router do
 
     ## Just so the legacy printed boosters don't break the URL
     get "/boosters/redeem", BoosterController, :redeem_booster
+
+    get "/player/settings", SettingController, :index
+    put "/player/settings/update-password", SettingController, :update_password
 
     scope "/ygo" do
       pipe_through [:ygo_layout, :player_profile]
