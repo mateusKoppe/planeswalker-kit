@@ -99,4 +99,10 @@ defmodule CardDimension.Cards do
     )
     |> Repo.all()
   end
+
+  def update_card_copy(game, card, attrs) do
+    card
+    |> game.card_schema().changeset(attrs)
+    |> Repo.update()
+  end
 end

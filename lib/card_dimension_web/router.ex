@@ -102,6 +102,7 @@ defmodule CardDimensionWeb.Router do
 
       get "/cards", CardController, :index
       get "/cards/:card", CardController, :show
+      put "/cards/:card_id/copies/:copy_id", CardController, :update_copy
       resources "/trades", TradeController, except: [:delete]
       resources "/decks", DeckController
       put "/decks/:deck/add-cards", DeckController, :add_cards

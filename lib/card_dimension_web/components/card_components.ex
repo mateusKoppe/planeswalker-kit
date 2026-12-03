@@ -57,7 +57,7 @@ defmodule CardDimensionWeb.Components.CardComponents do
     history =
       [
         {card.inserted_at, "Adicionada na dimensão."}
-        | if(card.printed_at, do: [{card.printed_at, "Obtida fisicamente."}], else: [])
+        | if(card.printed_at, do: [{card.printed_at, "Marcada como impressa."}], else: [])
       ]
       |> Enum.concat(
         Enum.map(card.trades, fn trade ->
@@ -73,7 +73,7 @@ defmodule CardDimensionWeb.Components.CardComponents do
     ~H"""
     <ul class="card-history">
       <li :for={{date, description} <- @history}>
-        <small>{format_date(date)} - {description}</small>
+        <small><font style="font-family: Arial">{format_date(date)}</font> - {description}</small>
       </li>
     </ul>
     """

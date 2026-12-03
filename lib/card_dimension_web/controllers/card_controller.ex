@@ -55,7 +55,6 @@ defmodule CardDimensionWeb.CardController do
       |> List.first()
 
     conn
-    |> put_view(html: CardDimensionWeb.CardHTML)
     |> render(:show, model: model, player: player, trade: trade, card_owned?: card_owned?)
   end
 
@@ -68,8 +67,8 @@ defmodule CardDimensionWeb.CardController do
     cards_by_player =
       model.cards
       |> Enum.group_by(& &1.player_id)
-      |> Enum.map(fn {player_id, cards} -> 
-        {Enum.find(players, & &1.id == player_id), cards}
+      |> Enum.map(fn {player_id, cards} ->
+        {Enum.find(players, &(&1.id == player_id)), cards}
       end)
 
     render(conn, :show,
@@ -80,5 +79,17 @@ defmodule CardDimensionWeb.CardController do
       trade: nil,
       card_owned?: false
     )
+  end
+
+  def update_copy(conn, %{"card_id" => card_id, "copy_id" => copy_id, "card" => attrs} = params) do
+    game = conn.assigns.game
+    card = Cards.get!(game, copy_id)
+
+    ## TODO: Add some case here and some feedback, some flash, idk
+    Cards.update_card_copy(game, card, attrs)
+
+    redirect_to = Map.get(params, "redirect_to", "/#{game.code()}/cards/#{card_id}")
+
+    conn |> redirect(to: redirect_to)
   end
 end
