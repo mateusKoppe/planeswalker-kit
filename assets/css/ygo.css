@@ -49,6 +49,11 @@
 
 
 .ygo {
+  --color-primary: #b97a59;
+  --color-dark: #333;
+  --rounding-sm: 0px;
+  --rounding-md: 0px;
+
   .background {
     background-image: url("/images/ygo/wallpaper-01.jpg");
   }

@@ -20,10 +20,10 @@
   <form :if={@game.code() == :mtg} class="filter-form">
     <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
 
-    <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
-    <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
+    <input class="input" placeholder="Nome" name="filter[name]" value={@filter["name"]} />
+    <input class="input" placeholder="Texto" name="filter[description]" value={@filter["description"]} />
 
-    <select name="filter[type]">
+    <select class="input" name="filter[type]">
       <option value="">Todos os tipos</option>
       <option
         :for={type <- ["artifact", "creature", "enchantment", "instant", "land", "sorcery"]}
@@ -34,7 +34,7 @@
       </option>
     </select>
 
-    <select name="filter[color]">
+    <select class="input" name="filter[color]">
       <option value="">Todas as cores</option>
       <option
         :for={
@@ -53,7 +53,7 @@
       </option>
     </select>
 
-    <select name="filter[rarity]">
+    <select class="input" name="filter[rarity]">
       <option value="">Todas as raridades</option>
       <option
         :for={{value, rarity} <- [{1, "common"}, {2, "uncommon"}, {3, "rare"}]}
@@ -64,20 +64,20 @@
       </option>
     </select>
 
-    <select name="filter[printed]">
+    <select class="input" name="filter[printed]">
       <option value="">Impressas e Virtuais</option>
       <option selected={@filter["printed"] == "true"} value="true">Impressas</option>
       <option selected={@filter["printed"] == "false"} value="false">Virtuais</option>
     </select>
 
-    <button>Filtrar</button>
+    <.button>Filtrar</.button>
   </form>
 
   <form :if={@game.code() == :ygo} class="filter-form">
     <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
-    <input placeholder="Name" name="filter[name]" value={@filter["name"]} />
-    <input placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
-    <select name="filter[attribute]">
+    <input class="input" placeholder="Name" name="filter[name]" value={@filter["name"]} />
+    <input class="input" placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
+    <select class="input" name="filter[attribute]">
       <option value="">Todos atributos</option>
       <option
         :for={
@@ -96,7 +96,7 @@
         {label}
       </option>
     </select>
-    <select name="filter[frame_type]">
+    <select class="input" name="filter[frame_type]">
       <option value="">Todos frames</option>
       <option
         :for={frame_type <- ["effect", "fusion", "normal", "ritual", "spell", "trap"]}
@@ -107,7 +107,7 @@
       </option>
     </select>
 
-    <select name="filter[race]">
+    <select class="input" name="filter[race]">
       <option value="">Todas tipos</option>
       <option
         :for={
@@ -148,21 +148,19 @@
       </option>
     </select>
 
-    <button>Filtrar</button>
+    <.button>Filtrar</.button>
   </form>
 
   <%!-- <div class="progress-bar"> --%>
   <%!--   <div class="bar" style="width: 8%"> <%= ownedPercentage %>% </div> --%>
   <%!-- </div> --%>
 
-  <form action={@action["to"]} method="post">
-    <a
+  <.form action={@action["to"]} method="put">
+    <.button
       :if={@action["type"] in ["add-to-deck"]}
       href={"/#{@game.code()}/decks/#{@action["deck"]}"}
-    >Voltar para deck</a>
-    <button :if={@action["type"] in ["add-to-deck"]}>Adicionar cartas selecionadas</button>
-    <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
-    <input type="hidden" name="_method" value="put" />
+    >Voltar para deck</.button>
+    <.button :if={@action["type"] in ["add-to-deck"]}>Adicionar cartas selecionadas</.button>
     <.card_list game={@game} action={@action} player={@from_player} cards={@cards} />
-  </form>
+  </.form>
 </main>

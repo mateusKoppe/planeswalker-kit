@@ -1,0 +1,20 @@
+.button, .input {
+  padding: 3px 6px;
+  border: 3px solid #333;
+  border-radius: var(--rounding-sm);
+  margin: 2px;
+  color: #000;
+  font-size: .8em;
+  font-family: inherit;
+}
+
+.button {
+  font-weight: bold;
+  background-color: var(--color-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.input {
+  background-color: rgba(230, 230, 230, 0.4);
+}

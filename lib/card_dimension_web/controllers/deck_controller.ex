@@ -25,7 +25,7 @@ defmodule CardDimensionWeb.DeckController do
     case Decks.create_deck(game, deck_params) do
       {:ok, deck} ->
         conn
-        |> put_flash(:info, "Deck created successfully.")
+        # |> put_flash(:info, "Deck created successfully.")
         |> redirect(to: "/#{game.code()}/decks/#{deck.id}")
 
       {:error, %Ecto.Changeset{} = changeset} ->

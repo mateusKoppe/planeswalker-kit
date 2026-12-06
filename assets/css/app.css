@@ -1,3 +1,5 @@
+@import "./components.css";
+
 * {
   box-sizing: border-box;
 }
@@ -15,6 +17,7 @@ body {
   background-color: #a2c2ec;
 }
 
+
 .background {
   content: "";
   display: block;
@@ -29,11 +32,6 @@ body {
   background-position: center;
 }
 
-.input {
-  background-color: rgba(230, 230, 230, 0.4);
-  border: 2px solid 1px;
-  border-radius: 2px;
-}
 
 .container {
   max-width: 1300px;
@@ -166,7 +164,7 @@ body {
 .info-box {
   background-color: rgba(255, 255, 255, 0.5);
   border: 3px solid #333;
-  border-radius: 10px;
+  border-radius: var(--rounding-md);
   padding: 15px;
   margin: 10px 0;
 }

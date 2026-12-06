@@ -1,4 +1,9 @@
 .mtg {
+  --color-primary: #79a4ca;
+  --color-dark: #333;
+  --rounding-sm: 5px;
+  --rounding-md: 10px;
+
   .background {
     background-image: url("/images/mtg/wallpaper.jpg");
   }
