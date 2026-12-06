@@ -8,15 +8,13 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
       add :code, :string, null: false
       add :image_url, :text, null: true
       add :released_at, :date, null: true
-
-      timestamps()
     end
 
     create unique_index(:ygo_products, :code)
 
     create table(:ygo_card_models, primary_key: false) do
       add :id, :string, primary_key: true
-      add :ygo_id, :integer, null: false
+      add :ygo_id, :integer, primary_key: true
       add :name, :string, null: false
       add :product_id, references(:ygo_products, on_delete: :delete_all), null: false
       add :description, :text, default: ""
@@ -30,8 +28,6 @@ defmodule CardDimension.Repo.Migrations.AddYugiohCards do
       add :def, :integer, null: true
       add :level, :integer, null: true
       add :attribute, :string, null: true
-
-      timestamps()
     end
 
     create table(:ygo_cards, primary_key: false) do

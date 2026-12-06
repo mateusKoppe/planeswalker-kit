@@ -107,6 +107,7 @@ defmodule CardDimensionWeb.Router do
       resources "/decks", DeckController
       put "/decks/:deck/add-cards", DeckController, :add_cards
       put "/decks/:deck/update-cards", DeckController, :update_cards
+      post "/decks/:deck/import-cards", DeckController, :import_cards
       delete "/decks/:deck/delete-cards/:card", DeckController, :delete_card
     end
 
@@ -126,11 +127,13 @@ defmodule CardDimensionWeb.Router do
       resources "/trades", TradeController, except: [:delete]
       put "/trades/:trade/cards", TradeController, :add_card
       delete "/trades/:trade/cards/:card", TradeController, :delete_card
+      put "/cards/:card_id/copies/:copy_id", CardController, :update_copy
       get "/cards", CardController, :index
       get "/cards/:card", CardController, :show
       resources "/decks", DeckController
       put "/decks/:deck/add-cards", DeckController, :add_cards
       put "/decks/:deck/update-cards", DeckController, :update_cards
+      post "/decks/:deck/import-cards", DeckController, :import_cards
       delete "/decks/:deck/delete-cards/:card", DeckController, :delete_card
 
       get "/boosters", BoosterController, :index

@@ -18,7 +18,7 @@ defmodule CardDimension.Repo.Migrations.AddTradeTables do
       add :trade_id, references(:ygo_trades, on_delete: :delete_all),
         null: false
 
-      add :copy_id, references(:ygo_cards, type: :string, on_delete: :delete_all),
+      add :card_id, references(:ygo_cards, type: :string, on_delete: :delete_all),
         null: false
 
       add :from_player_id, references(:players, type: :string, on_delete: :delete_all), null: false

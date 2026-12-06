@@ -37,8 +37,6 @@ defmodule CardDimension.Ygo.CardModel do
 
     belongs_to :product, Product
     has_many :cards, Card
-
-    timestamps()
   end
 
   def changeset(card, params \\ %{}) do

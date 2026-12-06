@@ -12,7 +12,6 @@ defmodule CardDimension.Repo.Migrations.CreateDeckTables do
     end
 
     create table(:ygo_deck_cards) do
-      add :amount, :integer, default: 1
       add :type, :string, default: "main"
 
       add :deck_id, references(:ygo_decks, on_delete: :delete_all),
@@ -34,7 +33,6 @@ defmodule CardDimension.Repo.Migrations.CreateDeckTables do
     end
 
     create table(:mtg_deck_cards) do
-      add :amount, :integer, default: 1
       add :type, :string, default: "main"
 
       add :deck_id, references(:mtg_decks, on_delete: :delete_all),

@@ -88,7 +88,7 @@ defmodule CardDimension.Decks do
           game.deck_card_schema().changeset(struct(game.deck_card_schema()), %{
             type: :main,
             deck_id: deck.id,
-            card_model_id: card.id
+            card_model_id: card.id,
           })
           |> Repo.insert!()
         end)

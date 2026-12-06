@@ -9,8 +9,6 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       add :block, :string, null: true
       add :image_url, :text, null: true
       add :released_at, :date, null: true
-
-      timestamps()
     end
 
     create table(:mtg_card_models, primary_key: false) do
@@ -30,8 +28,6 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       add :colors, :map, default: "[]"
       add :color_identity, :map, default: "[]"
       add :keywords, :map, default: "[]"
-
-      timestamps()
     end
   end
 end

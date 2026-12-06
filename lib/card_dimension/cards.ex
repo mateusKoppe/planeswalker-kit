@@ -1,6 +1,7 @@
 defmodule CardDimension.Cards do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
+  alias CardDimension.Accounts.Player
 
   def get!(game, id), do: Repo.get!(game.card_schema(), id)
 
@@ -72,6 +73,15 @@ defmodule CardDimension.Cards do
         )
       end)
     end)
+    |> Repo.all()
+  end
+
+  def list_by_ygo_id(%Player{id: player_id}, ids) do
+    from(model in CardDimension.Ygo.CardModel,
+      join: copy in assoc(model, :cards),
+      where: model.ygo_id in ^ids and copy.player_id == ^player_id,
+      select: {model, copy}
+    )
     |> Repo.all()
   end
 

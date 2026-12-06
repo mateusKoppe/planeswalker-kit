@@ -13,8 +13,6 @@ defmodule CardDimension.Ygo.Product do
     field :released_at, :date
 
     has_many :card_models, CardModel
-
-    timestamps()
   end
 
   def changeset(card, params \\ %{}) do

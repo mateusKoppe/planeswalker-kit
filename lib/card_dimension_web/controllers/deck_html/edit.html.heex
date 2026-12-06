@@ -9,6 +9,11 @@
     return_to={"/#{@game.code()}/decks"}
   />
 
+  <.form action={"/#{@game.code()}/decks/#{@deck.id}/import-cards"} method="post">
+    <textarea name="card_list"/>
+    <button> Importar </button>
+  </.form>
+
   <div :for={type <- [:main, :extra, :side, :maybe]}>
     <h3>{type}</h3>
     <div class="card-list">

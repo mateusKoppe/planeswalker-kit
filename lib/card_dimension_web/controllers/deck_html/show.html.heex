@@ -22,13 +22,11 @@
   <div :for={type <- [:main, :extra, :side, :maybe]}>
     <h3>{type}</h3>
     <div class="card-list">
-      <%= for card <- @deck_types[type] || [] do %>
-        <a :for={_ <- 1..card.amount}>
-          <figure class="card">
-            <img alt={card.card_model.name} src={card_image_src(card.card_model)} loading="lazy" />
-          </figure>
-        </a>
-      <% end %>
+      <a :for={card <- @deck_types[type] || []}>
+        <figure class="card">
+          <img alt={card.card_model.name} src={card_image_src(card.card_model)} loading="lazy" />
+        </figure>
+      </a>
     </div>
   </div>
 </Layouts.app>
