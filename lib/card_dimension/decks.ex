@@ -5,6 +5,7 @@ defmodule CardDimension.Decks do
 
   import Ecto.Query, warn: false
   alias CardDimension.Repo
+  alias CardDimension.Accounts.Player
 
   @doc """
   Returns the list of decks.
@@ -35,7 +36,8 @@ defmodule CardDimension.Decks do
 
   """
 
-  def get_deck!(game, id), do: Repo.get!(from(d in game.deck_schema(), preload: [:cards]), id)
+  def get_deck!(game, id),
+    do: Repo.get!(from(d in game.deck_schema(), preload: [:cards, :deck_cards]), id)
 
   def get_deck_types(game, id),
     do:
@@ -77,6 +79,54 @@ defmodule CardDimension.Decks do
     |> Repo.update()
   end
 
+  def import_to_deck(deck, text) do
+    ydk_rgex =
+      ~r/((#main\n(?<main>[\d\n]+))|(!side\n(?<side>[\d\n]+)\n)|(#extra\n(?<extra>[\d\n]+)))+/
+
+    groups =
+      Regex.named_captures(ydk_rgex, text)
+
+    external_ids_bucket =
+      Enum.map(groups, fn {type, lines} ->
+        formated_lines =
+          String.split(lines, "\n")
+          |> Enum.filter(&(&1 != ""))
+          |> Enum.map(&String.to_integer/1)
+          |> Enum.group_by(& &1)
+          |> Enum.map(fn {key, items} -> {key, Enum.count(items)} end)
+
+        {String.to_atom(type), formated_lines}
+      end)
+
+    cards_by_id =
+      CardDimension.Cards.list_by_ygo_id(
+        %Player{id: deck.player_id},
+        Enum.flat_map(external_ids_bucket, fn {_, bucket} ->
+          Enum.map(bucket, fn {id, _} -> id end)
+        end)
+      )
+      |> Enum.group_by(fn {model, _} -> model.ygo_id end, fn {model, _} -> model end)
+
+    deck_bucket =
+      Enum.map(external_ids_bucket, fn {type, ids} ->
+        {type,
+         Enum.flat_map(ids, fn {id, amount} -> Enum.take(cards_by_id[id] || [], amount) end)}
+      end)
+
+    deck_cards =
+      Enum.flat_map(deck_bucket, fn {type, cards} ->
+        Enum.map(
+          cards,
+          &%CardDimension.Ygo.DeckCard{type: type, card_model_id: &1.id, deck_id: deck.id}
+        )
+      end)
+
+    deck
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.put_assoc(:deck_cards, deck_cards)
+    |> Repo.update()
+  end
+
   def add_cards(game, deck, cards) do
     # TODO: Check if cards are populated
     deck_cards_ids = Enum.map(deck.cards, & &1.id)
@@ -88,7 +138,7 @@ defmodule CardDimension.Decks do
           game.deck_card_schema().changeset(struct(game.deck_card_schema()), %{
             type: :main,
             deck_id: deck.id,
-            card_model_id: card.id,
+            card_model_id: card.id
           })
           |> Repo.insert!()
         end)

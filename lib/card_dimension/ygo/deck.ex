@@ -11,7 +11,7 @@ defmodule CardDimension.Ygo.Deck do
 
     belongs_to :player, Player, type: :string
 
-    has_many :deck_cards, DeckCard
+    has_many :deck_cards, DeckCard, on_replace: :delete
     many_to_many :cards, CardModel, join_through: DeckCard
 
     timestamps()

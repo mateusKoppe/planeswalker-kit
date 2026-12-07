@@ -120,31 +120,13 @@ defmodule CardDimensionWeb.DeckController do
   end
 
   def import_cards(conn, %{"card_list" => card_list, "deck" => deck_id} = params) do
+    text = String.replace(card_list, "\r", "")
     game = conn.assigns.game
-    player = conn.assigns.current_scope.player
     deck = Decks.get_deck!(game, deck_id)
 
-    card_amount_by_ids =
-      card_list
-      |> String.split("\r\n")
-      |> Enum.filter(&(&1 != ""))
-      |> Enum.group_by(& &1)
-      |> Enum.map(fn {id, items} -> {String.to_integer(id), Enum.count(items)} end)
+    Decks.import_to_deck(deck, text)
 
-    cards_by_id =
-      CardDimension.Cards.list_by_ygo_id(
-        player,
-        Enum.map(card_amount_by_ids, fn {id, _} -> id end)
-      )
-      |> Enum.group_by(fn {model, _} -> model.ygo_id end, fn {model, _} -> model end)
-
-    cards_to_add =
-      Enum.reduce(card_amount_by_ids, [], fn {id, amount}, acc ->
-        acc ++ Enum.take(cards_by_id[id] || [], amount)
-      end)
-
-    Decks.add_cards(game, deck, cards_to_add)
-
-    conn |> redirect(to: "/ygo/decks/#{deck.id}")
+    conn
+    |> redirect(to: "/ygo/decks/#{deck.id}")
   end
 end
