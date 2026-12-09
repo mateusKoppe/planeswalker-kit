@@ -18,6 +18,22 @@ defmodule CardDimensionWeb.Router do
     plug :accepts, ["json"]
   end
 
+  ## TODO: Send invalid game to 404
+  def assign_game_param(conn, _params) do
+    game =
+      case conn.params["game"] do
+        "mtg" -> CardDimension.Mtg
+        "ygo" -> CardDimension.Ygo
+        _ -> raise ArgumentError, "unsupported game"
+      end
+
+    conn
+    |> assign(
+      :game,
+      game
+    )
+  end
+
   def assign_game(conn, game) do
     conn
     |> assign(
@@ -45,12 +61,12 @@ defmodule CardDimensionWeb.Router do
     )
   end
 
-  pipeline :ygo_layout do
+  pipeline :game_profile do
     plug :put_layout, {CardDimensionWeb.Layouts, "player.html"}
-    plug :assign_game, :ygo
+    plug :assign_game_param
   end
 
-  pipeline :mtg_layout do
+  pipeline :game_profile_mtg do
     plug :put_layout, {CardDimensionWeb.Layouts, "player.html"}
     plug :assign_game, :mtg
   end
@@ -64,10 +80,9 @@ defmodule CardDimensionWeb.Router do
 
     get "/", PageController, :home
     get "/login", PlayerSessionController, :login_show
-    post "/login", PlayerSessionController, :login_create 
+    post "/login", PlayerSessionController, :login_create
     delete "/logout", PlayerSessionController, :login_delete
   end
-
 
   # Other scopes may use custom stacks.
   # scope "/api", CardDimensionWeb do
@@ -84,10 +99,11 @@ defmodule CardDimensionWeb.Router do
     get "/player/settings", SettingController, :index
     put "/player/settings/update-password", SettingController, :update_password
 
-    scope "/ygo" do
-      pipe_through [:ygo_layout, :player_profile]
+    scope "/:game" do
+      pipe_through [:player_profile, :game_profile]
 
       get "/players", PlayerController, :index
+
       scope "/players/:player" do
         get "/", CardController, :index
         get "/cards", CardController, :index
@@ -112,29 +128,7 @@ defmodule CardDimensionWeb.Router do
     end
 
     scope "/mtg" do
-      pipe_through [:mtg_layout, :player_profile]
-
-      get "/players", PlayerController, :index
-      scope "/players/:player" do
-        get "/", CardController, :index
-        get "/cards", CardController, :index
-        get "/cards/:card", CardController, :show
-        resources "/trades", TradeController, except: [:delete]
-        resources "/decks", DeckController
-      end
-
-      get "/", GameController, :index
-      resources "/trades", TradeController, except: [:delete]
-      put "/trades/:trade/cards", TradeController, :add_card
-      delete "/trades/:trade/cards/:card", TradeController, :delete_card
-      put "/cards/:card_id/copies/:copy_id", CardController, :update_copy
-      get "/cards", CardController, :index
-      get "/cards/:card", CardController, :show
-      resources "/decks", DeckController
-      put "/decks/:deck/add-cards", DeckController, :add_cards
-      put "/decks/:deck/update-cards", DeckController, :update_cards
-      post "/decks/:deck/import-cards", DeckController, :import_cards
-      delete "/decks/:deck/delete-cards/:card", DeckController, :delete_card
+      pipe_through [:player_profile, :game_profile_mtg]
 
       get "/boosters", BoosterController, :index
       get "/boosters/redeem", BoosterController, :show_booster

@@ -65,7 +65,7 @@ defmodule CardDimensionWeb.CardController do
     players = CardDimension.Accounts.list_players()
 
     cards_by_player =
-      model.cards
+      model.player_cards
       |> Enum.group_by(& &1.player_id)
       |> Enum.map(fn {player_id, cards} ->
         {Enum.find(players, &(&1.id == player_id)), cards}

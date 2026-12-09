@@ -47,7 +47,7 @@
             :for={trade_card <- trade.trade_cards}
             :if={trade_card.from_player_id == trade.player_creator.id}
             width="120"
-            src={card_image_src(trade_card.card.card_model)}
+            src={card_image_src(trade_card.player_card.card)}
           />
         </div>
         <div class="player">
@@ -56,7 +56,7 @@
             :for={trade_card <- trade.trade_cards}
             :if={trade_card.from_player_id == trade.player_target.id}
             width="120"
-            src={card_image_src(trade_card.card.card_model)}
+            src={card_image_src(trade_card.player_card.card)}
           />
         </div>
       </div>

@@ -6,14 +6,14 @@ defmodule CardDimension.Ygo do
   import Ecto.Query, warn: false
   alias CardDimension.Repo
 
-  alias CardDimension.Ygo.{Product, CardModel, Api}
+  alias CardDimension.Ygo.{Product, Card, Api}
 
   def code, do: :ygo
   def name, do: "Yu-Gi-Oh"
   def trade_schema, do: CardDimension.Ygo.Trade
   def trade_card_schema, do: CardDimension.Ygo.TradeCard
-  def card_schema, do: CardDimension.Ygo.Card
-  def card_model_schema, do: CardDimension.Ygo.CardModel
+  def card_schema, do: CardDimension.Ygo.PlayerCard
+  def card_model_schema, do: CardDimension.Ygo.Card
   def deck_schema, do: CardDimension.Ygo.Deck
   def deck_card_schema, do: CardDimension.Ygo.DeckCard
 
@@ -33,27 +33,27 @@ defmodule CardDimension.Ygo do
           cards =
             res_cards.body["data"]
             |> Enum.map(fn raw_card ->
-              change_set = CardModel.changeset_from_api(raw_card, set)
+              change_set = Card.changeset_from_api(raw_card, set)
               ## Some sets have invalid set-codes, like Europe Magic Ruler
               if Map.has_key?(change_set.changes, :id), do: Repo.insert!(change_set)
             end)
-            |> Enum.reject(& is_nil(&1))
+            |> Enum.reject(&is_nil(&1))
 
           {:ok, {set, cards}}
         end)
 
-      Enum.each(cards, &CardModel.cache_image/1)
+      Enum.each(cards, &Card.cache_image/1)
     end
   end
 
   def save_set_images(set_name) do
     card_models =
-      from(cm in CardModel,
+      from(cm in Card,
         join: p in assoc(cm, :product),
         where: p.name == ^set_name
       )
       |> Repo.all()
 
-    Enum.each(card_models, &CardModel.cache_image/1)
+    Enum.each(card_models, &Card.cache_image/1)
   end
 end

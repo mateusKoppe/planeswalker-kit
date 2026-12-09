@@ -3,48 +3,123 @@ defmodule CardDimension.Ygo.Card do
   import Ecto.Changeset
   use Ecto.Schema
   alias CardDimension.Repo
-  alias CardDimension.Ygo.{CardModel, Card, TradeCard, Trade}
-  alias CardDimension.Accounts.Player
+  alias CardDimension.Ygo.{Card, Product, PlayerCard}
 
-  @derive {Jason.Encoder, only: [:id, :card_model, :player]}
+  @derive {Jason.Encoder,
+           only: [
+             :id,
+             :name,
+             :description,
+             :image_url,
+             :type,
+             :race,
+             :frame_type,
+             :atk,
+             :def,
+             :level,
+             :attribute
+           ]}
   @primary_key {:id, :string, autogenerate: false}
   schema "ygo_cards" do
-    field :printed_at, :utc_datetime
-    field :recycled_at, :utc_datetime
+    field :ygo_id, :integer
+    field :name
+    field :description
+    field :flavor_text
+    field :image_url
+    field :typeline, {:array, :string}, default: []
+    field :type
+    field :race
+    field :frame_type
+    field :atk, :integer
+    field :def, :integer
+    field :level, :integer
+    field :attribute
 
-    belongs_to :card_model, CardModel, type: :string
-    belongs_to :player, Player, type: :string
-    many_to_many :trades, Trade, join_through: TradeCard
-
-    timestamps()
+    belongs_to :product, Product
+    has_many :player_cards, PlayerCard
   end
 
   def changeset(card, params \\ %{}) do
     card
     |> cast(params, [
       :id,
-      :printed_at,
-      :recycled_at,
-      :card_model_id,
-      :player_id
+      :ygo_id,
+      :name,
+      :description,
+      :flavor_text,
+      :image_url,
+      :typeline,
+      :type,
+      :race,
+      :frame_type,
+      :atk,
+      :def,
+      :level,
+      :attribute,
+      :product_id
     ])
     |> validate_required([
       :id,
-      :card_model_id,
-      :player_id
+      :ygo_id,
+      :name,
+      :image_url,
+      :type,
+      :race,
+      :frame_type,
+      :product_id
     ])
-    |> unique_constraint([:id])
   end
 
-  def get_collection(player_id) do
-    from(card in Card,
-      join: model in assoc(card, :card_model),
-      join: product in assoc(model, :product),
-      where: card.player_id == ^player_id,
-      order_by: [desc: product.released_at, asc: model.id],
-      group_by: [model.id],
-      select: {model, count(card.id)}
-    )
+  def get_cards() do
+    from(c in Card, where: c.product_id == 1)
     |> Repo.all()
+  end
+
+  def changeset_from_api(card, set) do
+    card_set =
+      Enum.find(
+        card["card_sets"],
+        &String.contains?(&1["set_code"], set.code <> "-EN")
+      ) ||
+        Enum.find(
+          card["card_sets"],
+          &(Regex.compile!(set.code <> "-\\d+") |> Regex.match?(&1["set_code"]))
+        )
+
+    changeset(%Card{}, %{
+      id: card_set["set_code"],
+      ygo_id: card["id"],
+      name: card["name"],
+      product_id: set.id,
+      description: if(card["frameType"] != "normal", do: card["desc"], else: ""),
+      flavor_text: if(card["frameType"] == "normal", do: card["desc"], else: ""),
+      image_url: "https://images.ygoprodeck.com/images/cards/#{card["id"]}.jpg",
+      typeline: card["typeline"],
+      type: card["type"],
+      race: card["race"],
+      frame_type: card["frameType"],
+      atk: card["atk"],
+      def: card["def"],
+      level: card["level"],
+      attribute: card["attribute"]
+    })
+  end
+
+  def cache_image(card) do
+    cache_dir = Application.fetch_env!(:card_dimension, CardDimension)[:cache_dir]
+    image_dir = Path.join([cache_dir, "ygo"])
+    File.mkdir_p(image_dir)
+
+    image_path = Path.join([image_dir, "#{card.ygo_id}.jpg"])
+
+    if File.exists?(image_path) do
+      {:ok, was_cached?: true}
+    else
+      image_response = Req.get!(card.image_url)
+      image_blob = image_response.body
+      File.write!(image_path, image_blob)
+      IO.puts("Image #{image_path} saved.")
+      {:ok, was_cached?: false}
+    end
   end
 end

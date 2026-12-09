@@ -42,7 +42,7 @@ defmodule CardDimension.Decks do
   def get_deck_types(game, id),
     do:
       from(deck_card in game.deck_card_schema(),
-        preload: :card_model,
+        preload: :card,
         where: deck_card.deck_id == ^id
       )
       |> Repo.all()
@@ -117,7 +117,7 @@ defmodule CardDimension.Decks do
       Enum.flat_map(deck_bucket, fn {type, cards} ->
         Enum.map(
           cards,
-          &%CardDimension.Ygo.DeckCard{type: type, card_model_id: &1.id, deck_id: deck.id}
+          &%CardDimension.Ygo.DeckCard{type: type, card_id: &1.id, deck_id: deck.id}
         )
       end)
 
@@ -138,7 +138,7 @@ defmodule CardDimension.Decks do
           game.deck_card_schema().changeset(struct(game.deck_card_schema()), %{
             type: :main,
             deck_id: deck.id,
-            card_model_id: card.id
+            card_id: card.id
           })
           |> Repo.insert!()
         end)

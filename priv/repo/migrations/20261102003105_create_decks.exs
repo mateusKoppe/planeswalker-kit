@@ -17,7 +17,7 @@ defmodule CardDimension.Repo.Migrations.CreateDeckTables do
       add :deck_id, references(:ygo_decks, on_delete: :delete_all),
         null: false
 
-      add :card_model_id, references(:ygo_card_models, type: :string, on_delete: :delete_all),
+      add :card_id, references(:ygo_cards, type: :string, on_delete: :delete_all),
         null: false
 
       timestamps()
@@ -38,7 +38,7 @@ defmodule CardDimension.Repo.Migrations.CreateDeckTables do
       add :deck_id, references(:mtg_decks, on_delete: :delete_all),
         null: false
 
-      add :card_model_id, references(:mtg_card_models, type: :string, on_delete: :delete_all),
+      add :card_id, references(:mtg_cards, type: :string, on_delete: :delete_all),
         null: false
 
       timestamps()

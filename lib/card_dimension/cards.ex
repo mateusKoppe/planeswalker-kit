@@ -15,7 +15,7 @@ defmodule CardDimension.Cards do
 
     Repo.get!(
       from(model in game.card_model_schema(),
-        preload: [cards: ^cards_query]
+        preload: [player_cards: ^cards_query]
       ),
       id
     )
@@ -23,7 +23,7 @@ defmodule CardDimension.Cards do
 
   def list(game, filter \\ %{}) do
     from(card in game.card_schema(),
-      join: model in assoc(card, :card_model),
+      join: model in assoc(card, :card),
       join: product in assoc(model, :product),
       order_by: [desc: card.inserted_at, desc: product.released_at, asc: model.id],
       where: is_nil(card.recycled_at),
@@ -77,8 +77,8 @@ defmodule CardDimension.Cards do
   end
 
   def list_by_ygo_id(%Player{id: player_id}, ids) do
-    from(model in CardDimension.Ygo.CardModel,
-      join: copy in assoc(model, :cards),
+    from(model in CardDimension.Ygo.Card,
+      join: copy in assoc(model, :player_cards),
       where: model.ygo_id in ^ids and copy.player_id == ^player_id,
       select: {model, copy}
     )
@@ -95,7 +95,7 @@ defmodule CardDimension.Cards do
 
     Repo.get!(
       from(model in game.card_model_schema(),
-        preload: [cards: ^cards_query]
+        preload: [player_cards: ^cards_query]
       ),
       card_id
     )

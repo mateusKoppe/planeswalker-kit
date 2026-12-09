@@ -1,6 +1,6 @@
 defmodule CardDimension.Mtg.Product do
   use Ecto.Schema
-  alias CardDimension.Mtg.{CardModel, Product}
+  alias CardDimension.Mtg.{Card, Product}
   import Ecto.Changeset
 
   @derive {Jason.Encoder, only: [:id, :name]}
@@ -12,7 +12,7 @@ defmodule CardDimension.Mtg.Product do
     field :image_url
     field :released_at, :date
 
-    has_many :cards_models, CardModel
+    has_many :cards, Card
   end
 
   def changeset(card, params \\ %{}) do

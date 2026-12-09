@@ -1,11 +1,11 @@
 defmodule CardDimensionWeb.Components.CardComponents do
   use CardDimensionWeb, :html
 
-  def card_image_src(%CardDimension.Mtg.CardModel{id: id}) do
+  def card_image_src(%CardDimension.Mtg.Card{id: id}) do
     "/images/cache/mtg/#{id}.png"
   end
 
-  def card_image_src(%CardDimension.Ygo.CardModel{ygo_id: ygo_id}) do
+  def card_image_src(%CardDimension.Ygo.Card{ygo_id: ygo_id}) do
     "/images/cache/ygo/#{ygo_id}.jpg"
   end
 
@@ -13,11 +13,11 @@ defmodule CardDimensionWeb.Components.CardComponents do
     "/#{game.code()}/#{if player, do: "players/#{player.id}/"}cards/#{card.id}"
   end
 
-  def card_trade_link(%CardDimension.Mtg.Card{}, trade) do
+  def card_trade_link(%CardDimension.Mtg.PlayerCard{}, trade) do
     ~p"/mtg/trades/#{trade.id}"
   end
 
-  def card_trade_link(%CardDimension.Ygo.Card{}, trade) do
+  def card_trade_link(%CardDimension.Ygo.PlayerCard{}, trade) do
     ~p"/ygo/trades/#{trade.id}"
   end
 

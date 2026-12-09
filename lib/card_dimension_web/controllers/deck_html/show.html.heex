@@ -24,7 +24,7 @@
     <div class="card-list">
       <a :for={card <- @deck_types[type] || []}>
         <figure class="card">
-          <img alt={card.card_model.name} src={card_image_src(card.card_model)} loading="lazy" />
+          <img alt={card.card.name} src={card_image_src(card.card)} loading="lazy" />
         </figure>
       </a>
     </div>

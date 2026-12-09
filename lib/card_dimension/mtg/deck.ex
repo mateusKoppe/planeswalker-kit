@@ -1,7 +1,7 @@
 defmodule CardDimension.Mtg.Deck do
   import Ecto.Changeset
   use Ecto.Schema
-  alias CardDimension.Mtg.{DeckCard, CardModel}
+  alias CardDimension.Mtg.{DeckCard, Card}
   alias CardDimension.Accounts.Player
 
   @derive {Jason.Encoder, only: [:id, :description, :player_id]}
@@ -12,7 +12,7 @@ defmodule CardDimension.Mtg.Deck do
     belongs_to :player, Player, type: :string
 
     has_many :deck_cards, DeckCard
-    many_to_many :cards, CardModel, join_through: DeckCard
+    many_to_many :cards, Card, join_through: DeckCard
 
     timestamps()
   end

@@ -19,7 +19,7 @@
     <div class="card-list" style="font-size: .8em">
       <div :for={card <- @deck_types[type] || []}>
         <figure class="card">
-          <img alt={card.card_model.name} src={card_image_src(card.card_model)} loading="lazy" />
+          <img alt={card.card.name} src={card_image_src(card.card)} loading="lazy" />
         </figure>
         <div style="display: flex">
           <.form action={"/#{@game.code()}/decks/#{@deck.id}/update-cards"} method="put">

@@ -64,7 +64,7 @@
         </div>
         <hr />
         <%= case @model do %>
-          <% %CardDimension.Mtg.CardModel{} -> %>
+          <% %CardDimension.Mtg.Card{} -> %>
             <div>
               {@model.typeline}
             </div>
@@ -83,7 +83,7 @@
                 {@model.power} / {@model.toughness}
               </div>
             <% end %>
-          <% %CardDimension.Ygo.CardModel{} -> %>
+          <% %CardDimension.Ygo.Card{} -> %>
             <div>
               <%= if (@model.typeline) do %>
                 {Enum.join(@model.typeline, "/")}
@@ -136,12 +136,12 @@
   <div :if={@player} style="margin: 10px 0">
     <.button href={"/#{@game.code()}/cards/#{@model.id}"}>Cópias globais</.button>
   </div>
-  <div :for={{player, cards} <- assigns[:cards_by_player] || [{@player, @model.cards}]}>
+  <div :for={{player, cards} <- assigns[:cards_by_player] || [{@player, @model.player_cards}]}>
     <h3 :if={!@player}>{player.nickname}</h3>
     <div class="card-copies-list">
       <div :for={card <- cards} class="info-box">
         <div :if={@trade}>
-          <%= if (Enum.any?(@trade.cards, & &1.id == card.id)) do %>
+          <%= if (Enum.any?(@trade.player_cards, & &1.id == card.id)) do %>
             <.form
               action={"/#{@game.code()}/trades/#{@trade.id}/cards/#{card.id}"}
               method="delete"
@@ -171,12 +171,12 @@
         </div>
 
         <a href={
-          if !@player, do: "/#{@game.code()}/players/#{player.id}/cards/#{card.card_model_id}"
+          if !@player, do: "/#{@game.code()}/players/#{player.id}/cards/#{card.card_id}"
         }><font style="font-family: Arial">{card.id}</font></a>
 
         <.form
           method="put"
-          action={"/#{@game.code()}/cards/#{card.card_model_id}/copies/#{card.id}"}
+          action={"/#{@game.code()}/cards/#{card.card_id}/copies/#{card.id}"}
           style="display: inline-block; float: right"
         >
           <input

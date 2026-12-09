@@ -4,7 +4,12 @@ defmodule CardDimension.Trades do
 
   def list_trades(game) do
     from(game.trade_schema(),
-      preload: [:player_creator, :player_target, :player_last_change, trade_cards: [card: :card_model]],
+      preload: [
+        :player_creator,
+        :player_target,
+        :player_last_change,
+        trade_cards: [player_card: :card]
+      ],
       order_by: [desc: :updated_at]
     )
     |> Repo.all()
@@ -12,7 +17,12 @@ defmodule CardDimension.Trades do
 
   def list_player_trades(game, player) do
     from(trade in game.trade_schema(),
-      preload: [:player_creator, :player_target, :player_last_change, trade_cards: [card: :card_model]],
+      preload: [
+        :player_creator,
+        :player_target,
+        :player_last_change,
+        trade_cards: [player_card: :card]
+      ],
       order_by: [desc: :updated_at],
       where: trade.player_creator_id == ^player.id or trade.player_target_id == ^player.id
     )
@@ -22,7 +32,7 @@ defmodule CardDimension.Trades do
   def get_trade!(game, id) do
     Repo.get!(
       from(game.trade_schema(),
-        preload: [:player_last_change, trade_cards: [:from_player, card: [:card_model]]]
+        preload: [:player_last_change, trade_cards: [:from_player, player_card: [:card]]]
       ),
       id
     )
@@ -30,7 +40,7 @@ defmodule CardDimension.Trades do
 
   def get_open_trade(game, from: from_player_id, to: to_player_id) do
     from(trade in game.trade_schema(),
-      preload: [:cards],
+      preload: [:player_cards],
       where:
         trade.status in [:open, :draft] and
           ((trade.player_creator_id == ^from_player_id and trade.player_target_id == ^to_player_id) or
@@ -94,10 +104,10 @@ defmodule CardDimension.Trades do
 
     trade_card_schema.changeset(struct(trade_card_schema), %{
       trade_id: trade.id,
-      card_id: card.id,
+      player_card_id: card.id,
       from_player_id: card.player_id
     })
-    |> Repo.insert()
+    |> Repo.insert!()
 
     Repo.update!(
       trade_schema.changeset(
@@ -112,7 +122,7 @@ defmodule CardDimension.Trades do
     trade_card_schema = game.trade_card_schema()
 
     from(tc in trade_card_schema,
-      where: tc.trade_id == ^trade.id and tc.card_id == ^card.id
+      where: tc.trade_id == ^trade.id and tc.player_card_id == ^card.id
     )
     |> Repo.delete_all()
 

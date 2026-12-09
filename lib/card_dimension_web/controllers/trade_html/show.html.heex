@@ -55,13 +55,13 @@
       <h2>{player}</h2>
       <a
         :for={trade_card <- trade_cards}
-        href={"/#{@game.code()}/players/#{trade_card.card.player_id}/cards/#{trade_card.card.card_model.id}"}
+        href={"/#{@game.code()}/players/#{trade_card.player_card.player_id}/cards/#{trade_card.player_card.card.id}"}
         :key={trade_card.id}
       >
         <img
           width="190"
-          alt={trade_card.card.card_model.name}
-          src={card_image_src(trade_card.card.card_model)}
+          alt={trade_card.player_card.card.name}
+          src={card_image_src(trade_card.player_card.card)}
           loading="lazy"
         />
       </a>

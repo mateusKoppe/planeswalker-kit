@@ -11,7 +11,7 @@ defmodule CardDimension.Repo.Migrations.AddCardTable do
       add :released_at, :date, null: true
     end
 
-    create table(:mtg_card_models, primary_key: false) do
+    create table(:mtg_cards, primary_key: false) do
       add :id, :string, primary_key: true
       add :name, :string, null: false
       add :product_id, references(:mtg_products, on_delete: :delete_all), null: false

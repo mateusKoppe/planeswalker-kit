@@ -65,7 +65,8 @@ defmodule CardDimensionWeb.TradeController do
     case Trades.update_trade(game, trade, trade_params) do
       {:ok, trade} ->
         conn
-        |> redirect(to: ~p"/mtg/trades/#{trade}")
+        ## TODO: Fix by game
+        |> redirect(to: ~p"/#{game.code()}/trades/#{trade}")
 
       ## TODO: Handle Trade error
       {:error, %Ecto.Changeset{} = changeset} ->
@@ -77,13 +78,12 @@ defmodule CardDimensionWeb.TradeController do
     game = conn.assigns.game
     player = conn.assigns.current_scope.player
 
-    redirect_to = Map.get(params, "redirect_to", "/#{game.code()}/trades/#{trade_id}")
-
     trade = Trades.get_trade!(game, trade_id)
     card = Cards.get!(game, card_id)
 
     Trades.add_card_to_trade(game, trade, card, player)
 
+    redirect_to = Map.get(params, "redirect_to", "/#{game.code()}/trades/#{trade_id}")
     conn |> redirect(to: redirect_to)
   end
 

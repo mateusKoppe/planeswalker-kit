@@ -1,11 +1,17 @@
 defmodule CardDimension.Mtg.Trade do
   import Ecto.Changeset
   use Ecto.Schema
-  alias CardDimension.Mtg.{Card, TradeCard}
+  alias CardDimension.Mtg.{PlayerCard, TradeCard}
   alias CardDimension.Accounts.Player
 
   @derive {Jason.Encoder,
-           only: [:id, :description, :player_creator, :player_target, :player_last_change, :cards]}
+           only: [
+             :id,
+             :description,
+             :player_creator_id,
+             :player_target_id,
+             :player_last_change_id
+           ]}
   schema "mtg_trades" do
     field :description
     field :status, Ecto.Enum, values: [:draft, :open, :approved, :cancelled]
@@ -14,7 +20,7 @@ defmodule CardDimension.Mtg.Trade do
     belongs_to :player_target, Player, type: :string
     belongs_to :player_last_change, Player, type: :string
     has_many :trade_cards, TradeCard
-    many_to_many :cards, Card, join_through: TradeCard
+    many_to_many :player_cards, PlayerCard, join_through: TradeCard
 
     timestamps()
   end
