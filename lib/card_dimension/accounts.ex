@@ -30,6 +30,12 @@ defmodule CardDimension.Accounts do
     if Player.valid_password?(player, password), do: player
   end
 
+  def get_player_by_id_and_password(nickname, password)
+      when is_binary(nickname) and is_binary(password) do
+    player = Repo.get_by(Player, id: nickname)
+    if Player.valid_password?(player, password), do: player
+  end
+
   @doc """
   Gets a single player.
 

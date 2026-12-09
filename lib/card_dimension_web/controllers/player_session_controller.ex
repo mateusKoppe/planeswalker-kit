@@ -11,7 +11,7 @@ defmodule CardDimensionWeb.PlayerSessionController do
   def login_create(conn, %{"player" => player_params}) do
     %{"nickname" => nickname, "password" => password} = player_params
 
-    if player = Accounts.get_player_by_nickname_and_password(nickname, password) do
+    if player = Accounts.get_player_by_id_and_password(nickname, password) do
       conn
       |> PlayerAuth.log_in_player(player, player_params)
     else
@@ -36,7 +36,7 @@ defmodule CardDimensionWeb.PlayerSessionController do
   defp create(conn, %{"player" => player_params}, info) do
     %{"nickname" => nickname, "password" => password} = player_params
 
-    if player = Accounts.get_player_by_nickname_and_password(nickname, password) do
+    if player = Accounts.get_player_by_id_and_password(nickname, password) do
       conn
       |> put_flash(:info, info)
       |> PlayerAuth.log_in_player(player, player_params)
