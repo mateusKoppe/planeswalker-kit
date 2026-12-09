@@ -24,8 +24,7 @@ defmodule CardDimension.Cards do
   def list(game, filter \\ %{}) do
     from(card in game.card_schema(),
       join: model in assoc(card, :card),
-      join: product in assoc(model, :product),
-      order_by: [desc: card.inserted_at, desc: product.released_at, asc: model.id],
+      order_by: [desc: card.inserted_at, asc: model.id],
       where: is_nil(card.recycled_at),
       group_by: [model.id],
       select: {model, count(card.id)}
