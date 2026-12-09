@@ -25,25 +25,6 @@ defmodule CardDimension.AccountsFixtures do
     player
   end
 
-  def player_fixture(attrs \\ %{}) do
-    player = unconfirmed_player_fixture(attrs)
-
-    token =
-      extract_player_token(fn url ->
-        Accounts.deliver_login_instructions(player, url)
-      end)
-
-    {:ok, {player, _expired_tokens}} =
-      Accounts.login_player_by_magic_link(token)
-
-    player
-  end
-
-  def player_scope_fixture do
-    player = player_fixture()
-    player_scope_fixture(player)
-  end
-
   def player_scope_fixture(player) do
     Scope.for_player(player)
   end

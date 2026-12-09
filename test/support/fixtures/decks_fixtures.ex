@@ -17,19 +17,4 @@ defmodule CardDimension.DecksFixtures do
     {:ok, deck} = CardDimension.Decks.create_deck(scope, attrs)
     deck
   end
-
-  @doc """
-  Generate a deck.
-  """
-  def deck_fixture(attrs \\ %{}) do
-    {:ok, deck} =
-      attrs
-      |> Enum.into(%{
-        description: "some description",
-        name: "some name"
-      })
-      |> CardDimension.Decks.create_deck()
-
-    deck
-  end
 end

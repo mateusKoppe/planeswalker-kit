@@ -76,10 +76,15 @@ defmodule CardDimension.Cards do
     |> Repo.all()
   end
 
-  def list_by_ygo_id(%Player{id: player_id}, ids) do
-    from(model in CardDimension.Ygo.Card,
+  def list_by_external_id(game, %Player{id: player_id}, ids) do
+    external_id_field = case game do
+      CardDimension.Ygo -> "ygo_id"
+      CardDimension.Mtg -> "name"
+    end
+
+    from(model in game.card_model_schema,
       join: copy in assoc(model, :player_cards),
-      where: model.ygo_id in ^ids and copy.player_id == ^player_id,
+      where: field(model, ^external_id_field) in ^ids and copy.player_id == ^player_id,
       select: {model, copy}
     )
     |> Repo.all()

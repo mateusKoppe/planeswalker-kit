@@ -127,6 +127,6 @@ defmodule CardDimensionWeb.DeckController do
     Decks.import_to_deck(deck, text)
 
     conn
-    |> redirect(to: "/ygo/decks/#{deck.id}")
+    |> redirect(to: ~p"/#{game.code()}/decks/#{deck}")
   end
 end

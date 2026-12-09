@@ -79,33 +79,70 @@ defmodule CardDimension.Decks do
     |> Repo.update()
   end
 
-  def import_to_deck(deck, text) do
-    ydk_rgex =
+  def format_import_text(%CardDimension.Mtg.Deck{}, text) do
+    import_rgex =
+      ~r/Mainboard\n(?<main>(\d+x\s.+\n?)+)(\nSideboard\n(?<side>(\dx\s.+\n?)+)?)/
+
+    groups =
+      Regex.named_captures(import_rgex, text)
+
+    card_rgex =
+      ~r/(?<copies>\d+)x\s+(?<name>.+?)(\s+\(\w{3}\))?\n?\z/
+
+    Enum.map(groups, fn {type, lines} ->
+      formated_lines =
+        String.split(lines, "\n")
+        |> Enum.filter(&(&1 != ""))
+        |> Enum.map(fn line ->
+          groups = Regex.named_captures(card_rgex, line)
+          {groups["name"], String.to_integer(groups["copies"])}
+        end)
+
+      {String.to_atom(type), formated_lines}
+    end)
+    |> Enum.into(%{})
+  end
+
+  def format_import_text(%CardDimension.Ygo.Deck{}, text) do
+    import_rgex =
       ~r/((#main\n(?<main>[\d\n]+))|(!side\n(?<side>[\d\n]+)\n)|(#extra\n(?<extra>[\d\n]+)))+/
 
     groups =
-      Regex.named_captures(ydk_rgex, text)
+      Regex.named_captures(import_rgex, text)
 
-    external_ids_bucket =
-      Enum.map(groups, fn {type, lines} ->
-        formated_lines =
-          String.split(lines, "\n")
-          |> Enum.filter(&(&1 != ""))
-          |> Enum.map(&String.to_integer/1)
-          |> Enum.group_by(& &1)
-          |> Enum.map(fn {key, items} -> {key, Enum.count(items)} end)
+    Enum.map(groups, fn {type, lines} ->
+      formated_lines =
+        String.split(lines, "\n")
+        |> Enum.filter(&(&1 != ""))
+        |> Enum.map(&String.to_integer/1)
+        |> Enum.group_by(& &1)
+        |> Enum.map(fn {key, items} -> {key, Enum.count(items)} end)
 
-        {String.to_atom(type), formated_lines}
-      end)
+      {String.to_atom(type), formated_lines}
+    end)
+    |> Enum.into(%{})
+  end
+
+  def import_to_deck(deck, text) do
+    external_ids_bucket = format_import_text(deck, text)
+
+    {game_module, field_external_id} =
+      case deck do
+        %CardDimension.Ygo.Deck{} -> {CardDimension.Ygo, :ygo_id}
+        %CardDimension.Mtg.Deck{} -> {CardDimension.Mtg, :name}
+      end
 
     cards_by_id =
-      CardDimension.Cards.list_by_ygo_id(
+      CardDimension.Cards.list_by_external_id(
+        game_module,
         %Player{id: deck.player_id},
         Enum.flat_map(external_ids_bucket, fn {_, bucket} ->
           Enum.map(bucket, fn {id, _} -> id end)
         end)
       )
-      |> Enum.group_by(fn {model, _} -> model.ygo_id end, fn {model, _} -> model end)
+      |> Enum.group_by(fn {model, _} -> Map.get(model, field_external_id) end, fn {model, _} ->
+        model
+      end)
 
     deck_bucket =
       Enum.map(external_ids_bucket, fn {type, ids} ->
@@ -117,7 +154,7 @@ defmodule CardDimension.Decks do
       Enum.flat_map(deck_bucket, fn {type, cards} ->
         Enum.map(
           cards,
-          &%CardDimension.Ygo.DeckCard{type: type, card_id: &1.id, deck_id: deck.id}
+          &struct(game_module.deck_card_schema(), %{type: type, card_id: &1.id, deck_id: deck.id})
         )
       end)
 
