@@ -5,9 +5,20 @@ defmodule CardDimensionWeb.DeckController do
   alias CardDimension.Repo
   # alias CardDimension.Decks.Deck
 
+  ## TODO: Add player list
   def index(conn, _params) do
-    decks = Decks.list_decks(conn.assigns.game)
-    render(conn, :index, decks: decks)
+    game = conn.assigns.game
+
+    decks =
+      with player_profile when not is_nil(player_profile) <- conn.assigns.player_profile do
+        Decks.list_player_decks(game, player_profile)
+      else
+        nil -> Decks.list_decks(game)
+      end
+
+
+    players = CardDimension.Accounts.list_players()
+    render(conn, :index, decks: decks, players: players)
   end
 
   def new(conn, _params) do

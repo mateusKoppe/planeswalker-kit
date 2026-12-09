@@ -21,6 +21,14 @@ defmodule CardDimension.Decks do
     Repo.all(from(d in deck_schema, preload: :player))
   end
 
+
+
+  def list_player_decks(game, player) do
+    deck_schema = game.deck_schema()
+    Repo.all(from(d in deck_schema, preload: :player, where: d.player_id == ^player.id))
+  end
+
+
   @doc """
   Gets a single deck.
 

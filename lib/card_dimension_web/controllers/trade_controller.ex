@@ -5,6 +5,7 @@ defmodule CardDimensionWeb.TradeController do
 
   def index(conn, _params) do
     game = conn.assigns.game
+    players = CardDimension.Accounts.list_players()
 
     trades =
       with player_profile when not is_nil(player_profile) <- conn.assigns.player_profile do
@@ -14,7 +15,7 @@ defmodule CardDimensionWeb.TradeController do
       end
 
     conn
-    |> render(:index, trades: trades)
+    |> render(:index, trades: trades, players: players)
   end
 
   def create(conn, %{"trade" => trade_params} = params) do

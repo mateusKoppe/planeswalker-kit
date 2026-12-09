@@ -30,6 +30,11 @@
 </style>
 
 <Layouts.app flash={@flash}>
+  <div class="pick-player-menu">
+    <.button href={"/#{@game.code()}/trades"}>Todos</.button>
+    <.button :for={player <- @players} href={"/#{@game.code()}/players/#{player.id}/trades"}>{player.nickname}</.button>
+  </div>
+
   <.header>
     Trocas
   </.header>

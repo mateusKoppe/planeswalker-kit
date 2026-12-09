@@ -8,6 +8,10 @@
 </style>
 
 <main id="listSetCards">
+  <div class="pick-player-menu">
+    <.button href={"/#{@game.code()}/cards"}>Todos</.button>
+    <.button :for={player <- @players} href={"/#{@game.code()}/players/#{player.id}/cards"}>{player.nickname}</.button>
+  </div>
   <h1>
     {cond do
       @action["type"] == "add-to-deck" -> "Adicionando cartas ao Deck"
@@ -21,7 +25,12 @@
     <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
 
     <input class="input" placeholder="Nome" name="filter[name]" value={@filter["name"]} />
-    <input class="input" placeholder="Texto" name="filter[description]" value={@filter["description"]} />
+    <input
+      class="input"
+      placeholder="Texto"
+      name="filter[description]"
+      value={@filter["description"]}
+    />
 
     <select class="input" name="filter[type]">
       <option value="">Todos os tipos</option>
@@ -76,7 +85,12 @@
   <form :if={@game.code() == :ygo} class="filter-form">
     <input :for={{key, value} <- @action} type="hidden" name={"action[#{key}]"} value={value} />
     <input class="input" placeholder="Name" name="filter[name]" value={@filter["name"]} />
-    <input class="input" placeholder="Rule text" name="filter[description]" value={@filter["description"]} />
+    <input
+      class="input"
+      placeholder="Rule text"
+      name="filter[description]"
+      value={@filter["description"]}
+    />
     <select class="input" name="filter[attribute]">
       <option value="">Todos atributos</option>
       <option

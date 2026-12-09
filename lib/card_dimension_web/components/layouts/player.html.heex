@@ -18,9 +18,6 @@
       <li>
         <.link href={"/#{@game.code()}/players/#{@player_profile.id}/decks"}>Decks</.link>
       </li>
-      <li>
-        <.link href={"/#{@game.code()}/players"}>Jogadores</.link>
-      </li>
     </ul>
     <ul :if={!@player_profile} class="menu">
       <li class="main">
@@ -34,9 +31,6 @@
       </li>
       <li>
         <.link href={"/#{@game.code()}/decks"}>Decks</.link>
-      </li>
-      <li>
-        <.link href={"/#{@game.code()}/players"}>Jogadores</.link>
       </li>
     </ul>
     <ul class="menu">

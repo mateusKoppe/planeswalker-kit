@@ -23,6 +23,11 @@
 </style>
 
 <Layouts.app flash={@flash}>
+  <div class="pick-player-menu">
+    <.button href={"/#{@game.code()}/decks"}>Todos</.button>
+    <.button :for={player <- @players} href={"/#{@game.code()}/players/#{player.id}/decks"}>{player.nickname}</.button>
+  </div>
+
   <h1>
     Decks
   </h1>
@@ -37,7 +42,7 @@
       </div>
     </a>
     <a
-      :if={!!@player_profile and @player_profile.id == @current_scope.player.id}
+      :if={!@player_profile or @player_profile.id == @current_scope.player.id}
       href={"/#{@game.code()}/decks/new"}
     >
       <div class="deck">

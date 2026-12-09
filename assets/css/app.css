@@ -199,3 +199,9 @@ body {
     text-align: center;
   }
 }
+
+.pick-player-menu {
+  display: flex;
+  overflow-y: hidden;
+  overflow-x: scroll;
+}

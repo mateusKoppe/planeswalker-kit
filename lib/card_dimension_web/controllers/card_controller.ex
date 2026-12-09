@@ -6,6 +6,7 @@ defmodule CardDimensionWeb.CardController do
   def index(conn, %{"player" => player_id} = params) do
     game = conn.assigns.game
     player = CardDimension.Accounts.get_player!(player_id)
+    players = CardDimension.Accounts.list_players()
 
     action = Map.get(params, "action", %{})
 
@@ -18,11 +19,12 @@ defmodule CardDimensionWeb.CardController do
 
     conn
     |> put_view(html: CardDimensionWeb.CardHTML)
-    |> render(:list, cards: cards, from_player: player, filter: filter, action: action)
+    |> render(:list, cards: cards, from_player: player, filter: filter, action: action, players: players)
   end
 
   def index(conn, params) do
     game = conn.assigns.game
+    players = CardDimension.Accounts.list_players()
 
     action = Map.get(params, "action", %{})
 
@@ -38,7 +40,8 @@ defmodule CardDimensionWeb.CardController do
       cards: cards,
       from_player: nil,
       filter: filter,
-      action: action
+      action: action,
+      players: players
     )
   end
 
