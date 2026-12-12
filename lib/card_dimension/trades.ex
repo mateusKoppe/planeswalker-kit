@@ -70,7 +70,7 @@ defmodule CardDimension.Trades do
 
       if trade.status == :approved do
         Enum.each(trade.trade_cards, fn trade_card ->
-          card = trade_card.card
+          card = trade_card.player_card
 
           card_schema.changeset(card, %{
             player_id:
