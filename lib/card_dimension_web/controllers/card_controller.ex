@@ -19,7 +19,13 @@ defmodule CardDimensionWeb.CardController do
 
     conn
     |> put_view(html: CardDimensionWeb.CardHTML)
-    |> render(:list, cards: cards, from_player: player, filter: filter, action: action, players: players)
+    |> render(:list,
+      cards: cards,
+      from_player: player,
+      filter: filter,
+      action: action,
+      players: players
+    )
   end
 
   def index(conn, params) do
@@ -45,27 +51,24 @@ defmodule CardDimensionWeb.CardController do
     )
   end
 
-  def show(conn, %{"card" => card_id, "player" => player_id}) do
-    game = conn.assigns.game
-    current_player = conn.assigns.current_scope.player
-
-    model = CardDimension.Cards.list_player_copies(game, player_id, card_id)
-    player = CardDimension.Accounts.get_player!(player_id)
-    card_owned? = player.id == current_player.id
-
-    trade =
-      CardDimension.Trades.get_open_trade(game, from: current_player.id, to: player.id)
-      |> List.first()
-
-    conn
-    |> render(:show, model: model, player: player, trade: trade, card_owned?: card_owned?)
-  end
-
   def show(conn, %{"card" => card_id}) do
     game = conn.assigns.game
+    player = conn.assigns.current_scope.player
     model = CardDimension.Cards.get_model!(game, card_id)
 
     players = CardDimension.Accounts.list_players()
+
+    open_trades =
+      CardDimension.Trades.list_player_open_trades!(game, player)
+      |> Enum.map(fn trade ->
+        player = [trade.player_creator_id, trade.player_target_id]
+          |> Enum.find(& &1 != player.id)
+
+        {player, trade}
+      end)
+      |> Enum.into(%{})
+
+    IO.inspect(open_trades)
 
     cards_by_player =
       model.player_cards
@@ -78,9 +81,7 @@ defmodule CardDimensionWeb.CardController do
       model: model,
       cards_by_player: cards_by_player,
       players: players,
-      player: nil,
-      trade: nil,
-      card_owned?: false
+      open_trades: open_trades
     )
   end
 

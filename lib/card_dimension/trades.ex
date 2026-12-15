@@ -29,6 +29,19 @@ defmodule CardDimension.Trades do
     |> Repo.all()
   end
 
+  def list_player_open_trades!(game, player) do
+    from(trade in game.trade_schema(),
+      preload: [
+        :player_cards,
+        trade_cards: [player_card: :card]
+      ],
+      where:
+        trade.status in [:open, :draft] and
+          ^player.id in [trade.player_creator_id, trade.player_target_id]
+    )
+    |> Repo.all()
+  end
+
   def get_trade!(game, id) do
     Repo.get!(
       from(game.trade_schema(),

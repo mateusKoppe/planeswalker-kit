@@ -1,0 +1,18 @@
+<div>
+  {@model.typeline}
+</div>
+<hr />
+<div>
+  <p :if={@model.description}>
+    {@model.description}
+  </p>
+  <%= if (@model.flavor_text) do %>
+    <i>{@model.flavor_text}</i>
+  <% end %>
+</div>
+<%= if (@model.power) do %>
+  <hr />
+  <div>
+    {@model.power} / {@model.toughness}
+  </div>
+<% end %>

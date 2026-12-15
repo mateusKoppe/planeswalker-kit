@@ -1,0 +1,20 @@
+<div>
+  <%= if (@model.typeline) do %>
+    {Enum.join(@model.typeline, "/")}
+  <% end %>
+  <hr />
+  <div>
+    <p :if={@model.description}>
+      {@model.description}
+    </p>
+    <%= if (@model.flavor_text) do %>
+      <i>{@model.flavor_text}</i>
+    <% end %>
+  </div>
+  <%= if (@model.atk) do %>
+    <hr />
+    <div>
+      ATK/{@model.atk} DEF/{@model.def}
+    </div>
+  <% end %>
+</div>

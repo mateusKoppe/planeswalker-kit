@@ -107,7 +107,6 @@ defmodule CardDimensionWeb.Router do
       scope "/players/:player" do
         get "/", CardController, :index
         get "/cards", CardController, :index
-        get "/cards/:card", CardController, :show
         resources "/trades", TradeController, except: [:delete]
         resources "/decks", DeckController
       end

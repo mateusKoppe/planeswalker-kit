@@ -21,6 +21,14 @@
         width: 100%;
       }
     }
+
+    .player-cards-header {
+      display: flex;
+
+      align-items: center;
+      justify-content: space-between;
+
+    }
   }
 
   @media screen and (width < 920px) {
@@ -31,6 +39,15 @@
 
       .card-image-box {
         order: 2
+      }
+    }
+  }
+
+  @media screen and (width < 720px) {
+    #card-info {
+      .player-cards-header {
+        display: block;
+        margin: 10px 0;
       }
     }
   }
@@ -59,104 +76,63 @@
         <h1>{@model.name}</h1>
       </div>
       <div class="info-box">
-        <div :if={@player}>
-          De: <a href={"/#{@game.code()}/players/#{@player.id}"}>{@player.nickname}</a>
-        </div>
-        <hr />
         <%= case @model do %>
           <% %CardDimension.Mtg.Card{} -> %>
-            <div>
-              {@model.typeline}
-            </div>
-            <hr />
-            <div>
-              <p :if={@model.description}>
-                {@model.description}
-              </p>
-              <%= if (@model.flavor_text) do %>
-                <i>{@model.flavor_text}</i>
-              <% end %>
-            </div>
-            <%= if (@model.power) do %>
-              <hr />
-              <div>
-                {@model.power} / {@model.toughness}
-              </div>
-            <% end %>
+            <.mtg_card_info model={@model} />
           <% %CardDimension.Ygo.Card{} -> %>
-            <div>
-              <%= if (@model.typeline) do %>
-                {Enum.join(@model.typeline, "/")}
-              <% end %>
-              <hr />
-              <div>
-                <p :if={@model.description}>
-                  {@model.description}
-                </p>
-                <%= if (@model.flavor_text) do %>
-                  <i>{@model.flavor_text}</i>
-                <% end %>
-              </div>
-              <%= if (@model.atk) do %>
-                <hr />
-                <div>
-                  ATK/{@model.atk} DEF/{@model.def}
-                </div>
-              <% end %>
-            </div>
+            <.ygo_card_info model={@model} />
         <% end %>
       </div>
     </div>
   </div>
 
-  <div :if={is_nil(@trade) and not @card_owned? and @player} class="info-box">
-    Nenhuma troca aberta com {@player.nickname}.
-    <.form action={"/#{@game.code()}/trades"} method="post">
-      <input
-        type="hidden"
-        name="redirect_to"
-        value={"/#{@game.code()}/players/#{@player.id}/cards/#{@model.id}"}
-      />
-      <input
-        class="input"
-        name="trade[description]"
-        value={"Troca #{@player.nickname} <> #{@current_scope.player.nickname}"}
-      />
-      <input type="hidden" name="trade[player_target_id]" value={@player.id} />
-      <.button>Abrir uma troca</.button>
-    </.form>
-  </div>
-
-  <div :if={@trade} class="info-box">
-    Troca rolando com {@player.nickname}:
-    <.button href={"/#{@game.code()}/trades/#{@trade.id}"}>{@trade.description}</.button>
-  </div>
-
   <h2 class="title" style="text-align: center">Cópias</h2>
-  <div :if={@player} style="margin: 10px 0">
-    <.button href={"/#{@game.code()}/cards/#{@model.id}"}>Cópias globais</.button>
-  </div>
-  <div :for={{player, cards} <- assigns[:cards_by_player] || [{@player, @model.player_cards}]}>
-    <h3 :if={!@player}>{player.nickname}</h3>
+  <div :for={{player, cards} <- assigns[:cards_by_player]}>
+    <% open_trade = Map.get(@open_trades, player.id) %>
+
+    <header class="player-cards-header">
+      <h3>{player.nickname}</h3>
+      <div :if={is_nil(open_trade) and player.id != @current_scope.player.id}>
+        <.form action={~p"/#{@game.code()}/trades"} method="post">
+          <input
+            type="hidden"
+            name="redirect_to"
+            value={~p"/#{@game.code()}/cards/#{@model}"}
+          />
+          <input
+            class="input"
+            name="trade[description]"
+            value={"Troca #{@current_scope.player.nickname} <> #{player.nickname}"}
+          />
+          <input type="hidden" name="trade[player_target_id]" value={player.id} />
+          <.button>Começar troca!</.button>
+        </.form>
+      </div>
+
+      <div :if={!!open_trade and player.id != @current_scope.player.id}>
+        <.button href={~p"/#{@game.code()}/trades/#{open_trade}"}>{open_trade.description}</.button>
+      </div>
+    </header>
+
     <div class="card-copies-list">
       <div :for={card <- cards} class="info-box">
-        <div :if={@trade}>
-          <%= if (Enum.any?(@trade.player_cards, & &1.id == card.id)) do %>
+        <div :if={open_trade}>
+          <%= if (Enum.any?(open_trade.player_cards, & &1.id == card.id)) do %>
             <.form
-              action={"/#{@game.code()}/trades/#{@trade.id}/cards/#{card.id}"}
+              action={~p"/#{@game.code()}/trades/#{open_trade}/cards/#{card}"}
               method="delete"
               style="float: right"
             >
               <input
                 type="hidden"
                 name="redirect_to"
-                value={"/#{@game.code()}/players/#{@player.id}/cards/#{@model.id}"}
+                value={"/#{@game.code()}/cards/#{@model.id}"}
               />
               <.button type="submit">- Remover da troca</.button>
             </.form>
           <% else %>
             <.form
-              action={"/#{@game.code()}/trades/#{@trade.id}/cards"}
+              action={~p"/#{@game.code()}/trades/#{open_trade}/cards"}
               method="put"
               style="float: right"
             >
@@ -164,19 +140,16 @@
               <input
                 type="hidden"
                 name="redirect_to"
-                value={"/#{@game.code()}/players/#{@player.id}/cards/#{@model.id}"}
+                value={~p"/#{@game.code()}/cards/#{@model}"}
               /> <.button>+ Adicionar na troca</.button>
             </.form>
           <% end %>
         </div>
 
-        <a href={
-          if !@player, do: "/#{@game.code()}/players/#{player.id}/cards/#{card.card_id}"
-        }><font style="font-family: Arial">{card.id}</font></a>
-
         <.form
+          :if={player.id == @current_scope.player.id}
           method="put"
-          action={"/#{@game.code()}/cards/#{card.card_id}/copies/#{card.id}"}
+          action={~p"/#{@game.code()}/cards/#{card.card_id}/copies/#{card}"}
           style="display: inline-block; float: right"
         >
           <input
@@ -184,20 +157,21 @@
             name="card[printed_at]"
             value={if card.printed_at, do: nil, else: DateTime.utc_now()}
           />
-          <input
-            :if={@player}
-            type="hidden"
-            name="redirect_to"
-            value={"/#{@game.code()}/players/#{@player.id}/cards/#{@model.id}"}
-          />
-          <small :if={card.printed_at}> Impressa <.button :if={
-            player.id == @current_scope.player.id
-          }> Desfazer </.button></small>
-          <.button :if={!card.printed_at && player.id == @current_scope.player.id}>Marcar como impressa</.button>
+          <.button>
+            {if card.printed_at,
+              do: "Desfazer impressão",
+              else: "Marcar como impressa"}
+          </.button>
         </.form>
+
+        <div>
+          <b>{card.id}</b>
+          <small :if={card.printed_at}> (Impressa) </small>
+        </div>
 
         <.card_history card={card} />
       </div>
+
     </div>
   </div>
 </main>

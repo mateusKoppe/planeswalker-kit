@@ -37,12 +37,10 @@
       <% :open -> %>
         Confirmada por {@trade.player_last_change.nickname} em {@trade.updated_at}
         <%!-- {@trade.player_last_change.id <> " - " <> @current_scope.player.id} --%>
-        <form :if={@trade.player_last_change.id != @current_scope.player.id} method="post">
-          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
-          <input type="hidden" name="_method" value="put" />
+        <.form :if={@trade.player_last_change.id != @current_scope.player.id} method="put">
           <input type="hidden" name="trade[status]" value="approved" />
           <button>Aprovar</button>
-        </form>
+        </.form>
       <% :approved -> %>
         Aprovada por {@trade.player_last_change.nickname} em {@trade.updated_at}
       <% :cancelled -> %>
@@ -55,7 +53,7 @@
       <h2>{player}</h2>
       <a
         :for={trade_card <- trade_cards}
-        href={"/#{@game.code()}/players/#{trade_card.player_card.player_id}/cards/#{trade_card.player_card.card.id}"}
+        href={~p"/#{@game.code()}/cards/#{trade_card.player_card.card}"}
         :key={trade_card.id}
       >
         <img

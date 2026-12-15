@@ -1,16 +1,14 @@
 defmodule CardDimensionWeb.Components.CardComponents do
   use CardDimensionWeb, :html
 
+  embed_templates "card_components/*"
+
   def card_image_src(%CardDimension.Mtg.Card{id: id}) do
     "/images/cache/mtg/#{id}.png"
   end
 
   def card_image_src(%CardDimension.Ygo.Card{ygo_id: ygo_id}) do
     "/images/cache/ygo/#{ygo_id}.jpg"
-  end
-
-  def card_link(%{card: card, game: game, player: player}) do
-    "/#{game.code()}/#{if player, do: "players/#{player.id}/"}cards/#{card.id}"
   end
 
   def card_trade_link(%CardDimension.Mtg.PlayerCard{}, trade) do
@@ -33,7 +31,7 @@ defmodule CardDimensionWeb.Components.CardComponents do
     ~H"""
     <div class="card-list">
       <%= for {card, amount} <- @cards do %>
-        <a href={card_link(%{card: card, player: @player, game: @game})}>
+        <a href={~p"/#{@game.code()}/cards/#{card}"}>
           <figure class="card">
             <div class="info">
               <span class="amount"><small>x</small>{amount}</span>
